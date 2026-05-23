@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Admin\Widgets\PendingMidtransWidget;
 use App\Filament\Admin\Widgets\RecentOrdersWidget;
+use App\Filament\Admin\Widgets\ReportsWidget;
 use App\Filament\Admin\Widgets\RevenueChartWidget;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -31,8 +32,11 @@ class AdminPanelProvider extends PanelProvider
             ->id("admin")
             ->path("admin")
             ->login()
+            ->profile()
+            ->passwordReset()
             ->colors([
-                "primary" => Color::Amber,
+                "primary" => Color::Purple,
+                "gray" => Color::Slate,
             ])
             ->discoverResources(
                 in: app_path("Filament/Admin/Resources"),
@@ -48,6 +52,7 @@ class AdminPanelProvider extends PanelProvider
                 for: "App\Filament\Admin\Widgets",
             )
             ->widgets([
+                ReportsWidget::class,
                 AccountWidget::class,
                 StatsOverviewWidget::class,
                 RecentOrdersWidget::class,

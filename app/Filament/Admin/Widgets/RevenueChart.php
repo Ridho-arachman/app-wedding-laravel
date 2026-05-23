@@ -10,6 +10,7 @@ use Flowframe\Trend\TrendValue;
 class RevenueChartWidget extends ChartWidget
 {
     protected ?string $heading = "Pendapatan Bulanan";
+    protected string|int|array $columnSpan = 2;
 
     protected function getData(): array
     {

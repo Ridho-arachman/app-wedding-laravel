@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -64,6 +65,16 @@ class PaymentsRelationManager extends RelationManager
             ])
             ->headerActions([]) // Kosongkan jika tidak ada
             ->recordActions([
+                Action::make("invoice")
+                    ->label("Invoice")
+                    ->icon("heroicon-o-document-text")
+                    ->url(fn($record) => route("admin.invoice", $record))
+                    ->openUrlInNewTab()
+                    ->visible(
+                        fn($record) => $record->method === "cash" ||
+                            ($record->method === "midtrans" &&
+                                $record->midtrans_status === "settlement"),
+                    ),
                 ViewAction::make()
                     ->modalHeading("Detail Pembayaran")
                     ->infolist([

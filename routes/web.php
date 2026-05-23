@@ -2,6 +2,7 @@
 
 // use App\Http\Controllers\InvoiceController;
 
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MidtransController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,24 @@ Route::prefix("midtrans")
             ->withoutMiddleware([VerifyCsrfToken::class]);
     });
 
+Route::middleware(["auth"])
+    ->prefix("admin/reports")
+    ->name("admin.reports.")
+    ->group(function () {
+        Route::get("excel", [
+            App\Http\Controllers\ReportController::class,
+            "exportExcel",
+        ])->name("excel");
+        Route::get("pdf", [
+            App\Http\Controllers\ReportController::class,
+            "exportPdf",
+        ])->name("pdf");
+    });
+
+Route::get("/admin/invoice/{payment}", [
+    InvoiceController::class,
+    "generate",
+])->name("admin.invoice");
 // Route::get("/invoice/{order}", [InvoiceController::class, "download"])->name(
 //     "invoice.pdf",
 // );
