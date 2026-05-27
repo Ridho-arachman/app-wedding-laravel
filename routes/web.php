@@ -2,14 +2,18 @@
 
 // use App\Http\Controllers\InvoiceController;
 
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MidtransController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
-Route::get("/", function () {
-    return view("welcome");
-});
+Route::view("/", "home")->name("home");
+Route::view("/about", "about")->name("about");
+Route::view("/about", "about")->name("about");
+Route::view('/contact', 'contact')->name('contact');
+
+Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 
 Route::prefix("midtrans")
     ->name("midtrans.")
