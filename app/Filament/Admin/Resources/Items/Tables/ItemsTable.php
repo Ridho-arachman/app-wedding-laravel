@@ -5,15 +5,12 @@ namespace App\Filament\Admin\Resources\Items\Tables;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
-use App\Models\Item;
 use Filament\Actions\BulkActionGroup as ActionsBulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction as ActionsDeleteBulkAction;
 use Filament\Actions\EditAction as ActionsEditAction;
 use Filament\Notifications\Notification;
-use Filament\Tables\Columns\ImageColumn;
 use Illuminate\Database\QueryException;
 
 class ItemsTable
@@ -28,12 +25,6 @@ class ItemsTable
                         return $rowLoop->iteration;
                     }),
 
-                ImageColumn::make("image")
-                    ->label("Gambar")
-                    ->square()
-                    ->imageSize(40)
-                    ->defaultImageUrl(url("storage/items/item.png")),
-
                 TextColumn::make("code")
                     ->label("Kode")
                     ->searchable()
@@ -42,88 +33,52 @@ class ItemsTable
                     ->copyMessage("Kode tersalin"),
 
                 TextColumn::make("name")
-                    ->label("Nama")
+                    ->label("Nama Item")
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make("category")->label("Kategori")->badge()->color(
-                    fn(string $state): string => match ($state) {
-                        "tenda" => "info",
-                        "rias" => "success",
-                        "dekorasi" => "warning",
-                        "kursi" => "gray",
-                        "piring" => "primary",
-                        "catering" => "danger",
-                        default => "secondary",
-                    },
-                ),
+                TextColumn::make("description")
+                    ->label("Deskripsi")
+                    ->limit(50)
+                    ->toggleable()
+                    ->default('-'),
 
-                TextColumn::make("stock")
-                    ->label("Stok")
-                    ->numeric()
+                TextColumn::make("price")
+                    ->label("Harga")
+                    ->money('IDR', locale: 'id')
                     ->sortable()
-                    ->color(
-                        fn(Item $record): ?string => $record->stock <
-                        $record->min_stock
-                            ? "danger"
-                            : null,
-                    )
-                    ->description(
-                        fn(Item $record): string => "Min: " .
-                            $record->min_stock,
-                    ),
+                    ->alignment('right'),
 
-                TextColumn::make("unit")
-                    ->label("Satuan")
-                    ->badge()
-                    ->color("gray"),
-
-                IconColumn::make("is_active")->label("Aktif")->boolean(),
+                IconColumn::make("is_active")
+                    ->label("Aktif")
+                    ->boolean(),
 
                 TextColumn::make("created_at")
                     ->label("Dibuat")
                     ->dateTime("d M Y")
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+
+                TextColumn::make("updated_at")
+                    ->label("Diperbarui")
+                    ->dateTime("d M Y")
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make("category")
-                    ->label("Kategori")
-                    ->options([
-                        "tenda" => "Tenda",
-                        "rias" => "Rias",
-                        "dekorasi" => "Dekorasi",
-                        "kursi" => "Kursi",
-                        "piring" => "Piring & Alat Makan",
-                        "catering" => "Catering",
-                        "lainnya" => "Lainnya",
-                    ]),
-
                 TernaryFilter::make("is_active")
                     ->label("Status Aktif")
                     ->placeholder("Semua")
                     ->trueLabel("Aktif")
                     ->falseLabel("Tidak Aktif"),
-
-                \Filament\Tables\Filters\Filter::make("low_stock")
-                    ->label("Stok Menipis")
-                    ->query(
-                        fn($query) => $query->whereColumn(
-                            "stock",
-                            "<",
-                            "min_stock",
-                        ),
-                    )
-                    ->toggle(),
             ])
             ->recordActions([
-                ActionsEditAction::make(),
+                ActionsEditAction::make()
+                    ->label("Edit"),
                 DeleteAction::make()
                     ->label("Hapus")
                     ->successNotification(null)
-                    ->modalDescription(
-                        "Apakah Anda yakin ingin menghapus item ini? Tindakan ini tidak dapat dibatalkan.",
-                    )
+                    ->modalDescription("Apakah Anda yakin ingin menghapus item ini? Tindakan ini tidak dapat dibatalkan.")
                     ->modalSubmitActionLabel("Hapus")
                     ->modalCancelActionLabel("Batal")
                     ->action(function ($record) {
@@ -135,37 +90,28 @@ class ItemsTable
                                 ->body("Item {$record->name} berhasil dihapus.")
                                 ->send();
                         } catch (QueryException $e) {
-                            // Kode error 1451 = foreign key constraint violation
                             if ($e->errorInfo[1] == 1451) {
                                 Notification::make()
                                     ->danger()
                                     ->title("Tidak Dapat Menghapus")
-                                    ->body(
-                                        "Item '{$record->name}' masih digunakan di pesanan. Hapus atau ubah pesanan terlebih dahulu.",
-                                    )
+                                    ->body("Item '{$record->name}' masih digunakan di pesanan. Hapus atau ubah pesanan terlebih dahulu.")
                                     ->send();
                             } else {
-                                // Jika error lain, lempar ulang atau tampilkan pesan umum
                                 Notification::make()
                                     ->danger()
                                     ->title("Gagal Menghapus")
-                                    ->body(
-                                        "Terjadi kesalahan: " .
-                                            $e->getMessage(),
-                                    )
+                                    ->body("Terjadi kesalahan: " . $e->getMessage())
                                     ->send();
                             }
                         }
                     }),
             ])
-            ->toolbarActions([
+            ->bulkActions([
                 ActionsBulkActionGroup::make([
                     ActionsDeleteBulkAction::make()
-                        ->label("Hapus Barang Terpilih")
+                        ->label("Hapus Item Terpilih")
                         ->successNotification(null)
-                        ->modalDescription(
-                            "Apakah Anda yakin ingin menghapus item ini? Tindakan ini tidak dapat dibatalkan.",
-                        )
+                        ->modalDescription("Apakah Anda yakin ingin menghapus item-item yang dipilih? Tindakan ini tidak dapat dibatalkan.")
                         ->modalSubmitActionLabel("Hapus")
                         ->modalCancelActionLabel("Batal")
                         ->action(function ($records) {
@@ -186,17 +132,13 @@ class ItemsTable
                                 Notification::make()
                                     ->danger()
                                     ->title("Sebagian Gagal Dihapus")
-                                    ->body(
-                                        "Item berikut masih digunakan di pesanan: {$names}",
-                                    )
+                                    ->body("Item berikut masih digunakan di pesanan: {$names}")
                                     ->send();
                             } else {
                                 Notification::make()
                                     ->success()
                                     ->title("Berhasil")
-                                    ->body(
-                                        "Semua item yang dipilih berhasil dihapus.",
-                                    )
+                                    ->body("Semua item yang dipilih berhasil dihapus.")
                                     ->send();
                             }
                         }),

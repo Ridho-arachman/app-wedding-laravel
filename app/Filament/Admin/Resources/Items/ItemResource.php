@@ -16,8 +16,8 @@ use Filament\Tables\Table;
 
 class ItemResource extends Resource
 {
-    protected static ?string $navigationLabel = "Barang";
-    protected static ?string $pluralLabel = "List Barang";
+    protected static ?string $navigationLabel = "Item";
+    protected static ?string $pluralLabel = "List Item";
     protected static ?string $model = Item::class;
     protected static string|\UnitEnum|null $navigationGroup = "Manajemen Data";
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
@@ -34,9 +34,7 @@ class ItemResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-                //
-            ];
+        return [];
     }
 
     public static function getPages(): array

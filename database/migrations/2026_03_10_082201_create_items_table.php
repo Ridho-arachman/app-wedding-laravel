@@ -14,11 +14,10 @@ return new class extends Migration {
             $table->string("code")->primary(); // custom code: BRG-001
             $table->string("name");
             $table->text("description")->nullable();
-            $table->string("category")->nullable();
-            $table->string("unit")->default("buah");
-            $table->integer("stock")->default(0);
-            $table->integer("min_stock")->default(0);
-            $table->string("image")->nullable();
+
+            // Kolom harga (decimal, 12 digit total, 2 digit di belakang koma)
+            $table->decimal("price", 12, 2)->default(0);
+
             $table->boolean("is_active")->default(true);
             $table->timestamps();
         });

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,19 +14,17 @@ class Item extends Model
     protected $primaryKey = "code";
 
     protected $fillable = [
-        "code",
-        "name",
-        "description",
-        "category",
-        "unit",
-        "stock",
-        "min_stock",
-        "image",
-        "is_active",
+        'code',
+        'name',
+        'description',
+        'unit',
+        'price',
+        'is_active',
     ];
 
     protected $casts = [
-        "is_active" => "boolean",
+        'is_active' => 'boolean',
+        'price' => 'decimal:2',
     ];
 
     /**
