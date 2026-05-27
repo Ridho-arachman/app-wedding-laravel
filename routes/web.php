@@ -3,6 +3,7 @@
 // use App\Http\Controllers\InvoiceController;
 
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MidtransController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -11,9 +12,11 @@ use Illuminate\Support\Facades\Route;
 Route::view("/", "home")->name("home");
 Route::view("/about", "about")->name("about");
 Route::view("/about", "about")->name("about");
-Route::view('/contact', 'contact')->name('contact');
 
+Route::view('/contact', 'contact')->name('contact');
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
+
+Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
 
 Route::prefix("midtrans")
     ->name("midtrans.")
