@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,7 @@ class PackageItem extends Model
         "package_code",
         "item_code",
         "quantity",
-        "unit",
+        // "unit", ← HAPUS atau DIHAPUS
         "sort_order",
     ];
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,6 +24,7 @@ class Package extends Model
 
     protected $casts = [
         "is_active" => "boolean",
+        "price" => "decimal:2", // ← tambahkan ini
     ];
 
     /**
@@ -36,7 +38,7 @@ class Package extends Model
             "package_code",
             "item_code",
         )
-            ->withPivot("quantity", "unit", "sort_order")
+            ->withPivot("quantity", "sort_order") // ← HAPUS "unit"
             ->withTimestamps();
     }
 

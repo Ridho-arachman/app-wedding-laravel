@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->string("code")->primary(); // custom code: PKG-SILVER
             $table->string("name");
             $table->text("description")->nullable();
-            $table->integer("price");
+            $table->decimal("price", 12, 2)->default(0);
             $table->string("image")->nullable();
             $table->boolean("is_active")->default(true);
             $table->timestamps();

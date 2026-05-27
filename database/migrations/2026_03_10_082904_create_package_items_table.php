@@ -15,7 +15,6 @@ return new class extends Migration {
             $table->string("package_code");
             $table->string("item_code");
             $table->integer("quantity")->default(1);
-            $table->string("unit")->nullable();
             $table->integer("sort_order")->default(0);
             $table->timestamps();
 

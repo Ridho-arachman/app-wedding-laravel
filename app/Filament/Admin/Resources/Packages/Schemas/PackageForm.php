@@ -11,8 +11,11 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Placeholder;
 use App\Models\Item;
 use App\Models\Package;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 
 class PackageForm
 {
@@ -22,32 +25,28 @@ class PackageForm
             Section::make("Informasi Paket")->schema([
                 Grid::make(2)->schema([
                     TextInput::make("code")
-                        ->label("Kode Item")
+                        ->label("Kode Paket")
                         ->default(function () {
-                            $lastItem = Package::orderByRaw(
+                            $lastPackage = Package::orderByRaw(
                                 "CAST(SUBSTRING(code, 5) AS UNSIGNED) DESC",
                             )->first();
-                            if ($lastItem) {
-                                // Ambil angka setelah "BRG-"
+                            if ($lastPackage) {
                                 $lastNumber = intval(
-                                    substr($lastItem->code, 4),
+                                    substr($lastPackage->code, 4),
                                 );
                                 $newNumber = $lastNumber + 1;
                             } else {
                                 $newNumber = 1;
                             }
-                            // Format dengan leading zero (3 digit)
                             return "PKG-" .
                                 str_pad($newNumber, 3, "0", STR_PAD_LEFT);
                         })
-                        ->disabled() // User tidak bisa mengedit
-                        ->dehydrated(true) // Tetap dikirim ke database
+                        ->disabled()
+                        ->dehydrated(true)
                         ->unique(ignoreRecord: true)
                         ->maxLength(20)
                         ->placeholder("Otomatis digenerate")
-                        ->helperText(
-                            "Contoh: PKG-001. Akan otomatis dibuat jika dikosongkan.",
-                        ),
+                        ->helperText("Contoh: PKG-001. Akan otomatis dibuat jika dikosongkan."),
                     TextInput::make("name")
                         ->label("Nama Paket")
                         ->required()
@@ -64,7 +63,10 @@ class PackageForm
                         ->numeric()
                         ->prefix("Rp")
                         ->minValue(0)
-                        ->default(0),
+                        ->default(0)
+                        ->readOnly()
+                        ->dehydrated(true)
+                        ->helperText("Harga dihitung otomatis dari item dan quantity"),
                     Toggle::make("is_active")
                         ->label("Aktif")
                         ->default(true)
@@ -83,32 +85,38 @@ class PackageForm
                 Repeater::make("packageItems")
                     ->relationship()
                     ->schema([
-                        Grid::make(3)->schema([
+                        Grid::make(2)->schema([
                             Select::make("item_code")
                                 ->label("Barang")
-                                ->options(Item::pluck("name", "code"))
+                                ->options(Item::where('is_active', true)->pluck('name', 'code'))
                                 ->searchable()
                                 ->required()
-                                ->reactive()
-                                ->afterStateUpdated(
-                                    fn($state, $set) => $set(
-                                        "unit",
-                                        Item::find($state)?->unit,
-                                    ),
-                                ),
+                                ->live()
+                                ->afterStateUpdated(function ($state, Set $set, Get $get) {
+                                    $item = Item::find($state);
+                                    if ($item) {
+                                        $set('item_price_display', 'Rp ' . number_format($item->price, 0, ',', '.'));
+                                    } else {
+                                        $set('item_price_display', '-');
+                                    }
+                                    static::calculateTotalPrice($set, $get);
+                                }),
                             TextInput::make("quantity")
                                 ->label("Jumlah")
                                 ->numeric()
                                 ->required()
                                 ->default(1)
-                                ->minValue(1),
-                            TextInput::make("unit")
-                                ->label("Satuan")
-                                ->placeholder("Otomatis dari barang")
-                                ->helperText(
-                                    "Kosongkan jika menggunakan satuan default",
-                                ),
+                                ->minValue(1)
+                                ->live()
+                                ->afterStateUpdated(function (Set $set, Get $get) {
+                                    static::calculateTotalPrice($set, $get);
+                                }),
                         ]),
+                        Placeholder::make("item_price_info")
+                            ->label("Harga per Item")
+                            ->content(function ($get) {
+                                return $get('item_price_display') ?? '-';
+                            }),
                     ])
                     ->columns(1)
                     ->columnSpanFull()
@@ -117,11 +125,47 @@ class PackageForm
                     ->reorderable()
                     ->collapsible()
                     ->cloneable()
-                    ->itemLabel(
-                        fn(array $state): ?string => $state["item_code"] ??
-                            "Item baru",
-                    ),
+                    ->itemLabel(fn(array $state): ?string => $state["item_code"] ?? "Item baru")
+                    ->afterStateUpdated(function (Set $set, Get $get) {
+                        static::calculateTotalPrice($set, $get);
+                    })
+                    ->mutateRelationshipDataBeforeCreateUsing(function (array $data): array {
+                        unset($data['item_price_display']);
+                        return $data;
+                    })
+                    ->mutateRelationshipDataBeforeFillUsing(function (array $data): array {
+                        if (isset($data['item_code'])) {
+                            $item = Item::find($data['item_code']);
+                            if ($item) {
+                                $data['item_price_display'] = 'Rp ' . number_format($item->price, 0, ',', '.');
+                            }
+                        }
+                        return $data;
+                    }),
             ]),
         ]);
+    }
+
+    /**
+     * Menghitung total harga package dari semua item dan quantity
+     */
+    public static function calculateTotalPrice(Set $set, Get $get): void
+    {
+        $packageItems = $get('packageItems') ?? [];
+        $total = 0;
+
+        foreach ($packageItems as $item) {
+            $itemCode = $item['item_code'] ?? null;
+            $quantity = intval($item['quantity'] ?? 0);
+
+            if ($itemCode && $quantity > 0) {
+                $itemModel = Item::find($itemCode);
+                if ($itemModel) {
+                    $total += $itemModel->price * $quantity;
+                }
+            }
+        }
+
+        $set('price', $total);
     }
 }

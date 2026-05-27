@@ -17,7 +17,6 @@ class Item extends Model
         'code',
         'name',
         'description',
-        'unit',
         'price',
         'is_active',
     ];

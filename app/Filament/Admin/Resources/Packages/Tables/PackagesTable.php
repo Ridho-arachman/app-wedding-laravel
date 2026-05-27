@@ -8,7 +8,6 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\BulkActionGroup;
-
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction as ActionsEditAction;
 use Filament\Notifications\Notification;
@@ -47,7 +46,7 @@ class PackagesTable
 
                 TextColumn::make("price")
                     ->label("Harga")
-                    ->money("IDR")
+                    ->money("IDR", locale: 'id')
                     ->sortable(),
 
                 TextColumn::make("items_count")
@@ -79,9 +78,7 @@ class PackagesTable
                 DeleteAction::make()
                     ->label("Hapus")
                     ->successNotification(null)
-                    ->modalDescription(
-                        "Apakah Anda yakin ingin menghapus paket ini? Tindakan ini tidak dapat dibatalkan.",
-                    )
+                    ->modalDescription("Apakah Anda yakin ingin menghapus paket ini? Tindakan ini tidak dapat dibatalkan.")
                     ->modalSubmitActionLabel("Hapus")
                     ->modalCancelActionLabel("Batal")
                     ->action(function ($record) {
@@ -90,29 +87,20 @@ class PackagesTable
                             Notification::make()
                                 ->success()
                                 ->title("Berhasil")
-                                ->body(
-                                    "paket {$record->name} berhasil dihapus.",
-                                )
+                                ->body("Paket {$record->name} berhasil dihapus.")
                                 ->send();
                         } catch (QueryException $e) {
-                            // Kode error 1451 = foreign key constraint violation
                             if ($e->errorInfo[1] == 1451) {
                                 Notification::make()
                                     ->danger()
                                     ->title("Tidak Dapat Menghapus")
-                                    ->body(
-                                        "paket '{$record->name}' masih digunakan di pesanan. Hapus atau ubah pesanan terlebih dahulu.",
-                                    )
+                                    ->body("Paket '{$record->name}' masih digunakan di pesanan. Hapus atau ubah pesanan terlebih dahulu.")
                                     ->send();
                             } else {
-                                // Jika error lain, lempar ulang atau tampilkan pesan umum
                                 Notification::make()
                                     ->danger()
                                     ->title("Gagal Menghapus")
-                                    ->body(
-                                        "Terjadi kesalahan: " .
-                                            $e->getMessage(),
-                                    )
+                                    ->body("Terjadi kesalahan: " . $e->getMessage())
                                     ->send();
                             }
                         }
@@ -121,11 +109,9 @@ class PackagesTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->label("Hapus Barang Terpilih")
+                        ->label("Hapus Paket Terpilih")
                         ->successNotification(null)
-                        ->modalDescription(
-                            "Apakah Anda yakin ingin menghapus paket ini? Tindakan ini tidak dapat dibatalkan.",
-                        )
+                        ->modalDescription("Apakah Anda yakin ingin menghapus paket-paket yang dipilih? Tindakan ini tidak dapat dibatalkan.")
                         ->modalSubmitActionLabel("Hapus")
                         ->modalCancelActionLabel("Batal")
                         ->action(function ($records) {
@@ -146,26 +132,20 @@ class PackagesTable
                                 Notification::make()
                                     ->danger()
                                     ->title("Sebagian Gagal Dihapus")
-                                    ->body(
-                                        "paket berikut masih digunakan di pesanan: {$names}",
-                                    )
+                                    ->body("Paket berikut masih digunakan di pesanan: {$names}")
                                     ->send();
                             } else {
                                 Notification::make()
                                     ->success()
                                     ->title("Berhasil")
-                                    ->body(
-                                        "Semua paket yang dipilih berhasil dihapus.",
-                                    )
+                                    ->body("Semua paket yang dipilih berhasil dihapus.")
                                     ->send();
                             }
                         }),
                 ]),
             ])
             ->emptyStateHeading("Belum ada paket")
-            ->emptyStateDescription(
-                'Buat paket pertama Anda dengan menekan tombol "Buat Paket" di pojok kanan atas.',
-            )
+            ->emptyStateDescription('Buat paket pertama Anda dengan menekan tombol "Buat Paket" di pojok kanan atas.')
             ->defaultSort("created_at", "desc");
     }
 }
