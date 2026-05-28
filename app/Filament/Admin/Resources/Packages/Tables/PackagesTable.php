@@ -30,7 +30,8 @@ class PackagesTable
                     ->label("Gambar")
                     ->square()
                     ->imageSize(40)
-                    ->defaultImageUrl(url("storage/packages/menu.png")),
+                    ->disk('public')  // ← TAMBAHKAN INI!
+                    ->getStateUsing(fn($record): string => asset('storage/' . $record->image)),
 
                 TextColumn::make("code")
                     ->label("Kode Paket")

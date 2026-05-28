@@ -2,10 +2,10 @@
     <div class="container mx-auto px-4 py-3">
         <div class="flex justify-between items-center">
             <!-- Logo -->
-            <div class="flex items-center space-x-2">
+            <a href="{{ url('/') }}" class="flex items-center space-x-2">
                 <i class="fas fa-ring text-pink-500 text-2xl"></i>
                 <span class="font-bold text-xl text-gray-800">Farisa <span class="text-pink-500">WO</span></span>
-            </div>
+            </a>
 
             <!-- Desktop Menu -->
             <div class="hidden md:flex space-x-8">
@@ -16,8 +16,11 @@
                 <a href="{{ url('/contact') }}" class="text-gray-700 hover:text-pink-500 transition duration-300 {{ request()->is('contact*') ? 'text-pink-500 border-b-2 border-pink-500' : '' }}">Kontak</a>
             </div>
 
-            <!-- Contact Button Desktop -->
-            <div class="hidden md:block">
+            <!-- Desktop Buttons -->
+            <div class="hidden md:flex space-x-3">
+                <a href="{{ url('/order') }}" class="bg-green-500 text-white px-5 py-2 rounded-full hover:bg-green-600 transition duration-300">
+                    <i class="fas fa-shopping-cart mr-2"></i>Pesan Sekarang
+                </a>
                 <a href="{{ url('/contact') }}" class="bg-pink-500 text-white px-5 py-2 rounded-full hover:bg-pink-600 transition duration-300">
                     <i class="fas fa-phone-alt mr-2"></i>Hubungi Kami
                 </a>
@@ -36,6 +39,9 @@
             <a href="{{ url('/gallery') }}" class="block text-gray-700 hover:text-pink-500 transition py-2 {{ request()->is('gallery*') ? 'text-pink-500' : '' }}">Galeri</a>
             <a href="{{ url('/about') }}" class="block text-gray-700 hover:text-pink-500 transition py-2 {{ request()->is('about*') ? 'text-pink-500' : '' }}">Tentang Kami</a>
             <a href="{{ url('/contact') }}" class="block text-gray-700 hover:text-pink-500 transition py-2 {{ request()->is('contact*') ? 'text-pink-500' : '' }}">Kontak</a>
+            <a href="{{ url('/order') }}" class="block bg-green-500 text-white px-5 py-2 rounded-full text-center hover:bg-green-600 transition">
+                <i class="fas fa-shopping-cart mr-2"></i>Pesan Sekarang
+            </a>
             <a href="{{ url('/contact') }}" class="block bg-pink-500 text-white px-5 py-2 rounded-full text-center hover:bg-pink-600 transition">
                 <i class="fas fa-phone-alt mr-2"></i>Hubungi Kami
             </a>

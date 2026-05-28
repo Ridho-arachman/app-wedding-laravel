@@ -24,7 +24,7 @@ class Package extends Model
 
     protected $casts = [
         "is_active" => "boolean",
-        "price" => "decimal:2", // ← tambahkan ini
+        "price" => "decimal:2",
     ];
 
     /**
@@ -38,8 +38,9 @@ class Package extends Model
             "package_code",
             "item_code",
         )
-            ->withPivot("quantity", "sort_order") // ← HAPUS "unit"
+            ->withPivot("quantity", "sort_order")
             ->withTimestamps();
+        // → Hapus orderBy('pivot_sort_order', 'asc')
     }
 
     /**

@@ -77,6 +77,7 @@ class PackageForm
                     ->image()
                     ->directory("packages")
                     ->visibility("public")
+                    ->disk('public')
                     ->imageEditor()
                     ->columnSpanFull(),
             ]),
