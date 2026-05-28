@@ -3,6 +3,7 @@
 // use App\Http\Controllers\InvoiceController;
 
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\FittingController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MidtransController;
@@ -33,6 +34,9 @@ Route::post('/upload-payment', [TrackingController::class, 'uploadPayment'])->na
 // Halaman packages (opsional)
 Route::get('/packages', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/packages/{code}', [PackageController::class, 'show'])->name('packages.show');
+
+Route::get('/fitting', [FittingController::class, 'index'])->name('fitting.index');
+Route::post('/fitting', [FittingController::class, 'store'])->name('fitting.store');
 
 Route::prefix("midtrans")
     ->name("midtrans.")

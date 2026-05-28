@@ -1,4 +1,5 @@
 <?php
+// app/Http/Controllers/TrackingController.php
 
 namespace App\Http\Controllers;
 
@@ -16,8 +17,10 @@ class TrackingController extends Controller
             return response()->json(['order' => null]);
         }
 
-        $payments = Payment::where('order_number', $orderNumber)->get();
-        $totalPaid = $payments->sum('amount');
+        $payments = Payment::where('order_number', $orderNumber)->orderBy('payment_date', 'asc')->get();
+        $totalPaid = $payments->where('is_confirmed', true)->sum('amount'); // ✅ hanya confirmed
+
+        $fitting = $order->fitting;
 
         return response()->json([
             'order' => [
@@ -30,19 +33,33 @@ class TrackingController extends Controller
                 'status' => $order->status,
                 'total_paid' => $totalPaid,
                 'remaining_payment' => $order->total_price - $totalPaid,
+                'dp_amount' => $order->dp_amount,
+                'can_fitting' => $order->canFitting(),
             ],
             'payments' => $payments->map(fn($p) => [
+                'id' => $p->id,
                 'type' => $p->type,
+                'type_label' => $p->type == 'dp' ? 'DP Booking' : ($p->type == 'final' ? 'Pelunasan' : 'Cicilan'),
                 'amount' => $p->amount,
-                'payment_date' => $p->payment_date,
+                'payment_date' => $p->payment_date?->format('Y-m-d'),
                 'method' => $p->method,
-            ])
+                'proof' => $p->proof ? asset('storage/' . $p->proof) : null,
+                'notes' => $p->notes,
+                'is_confirmed' => $p->is_confirmed,
+            ]),
+            'fitting' => $fitting ? [
+                'fitting_date' => $fitting->fitting_date,
+                'total_clothes' => $fitting->total_clothes,
+                'size' => $fitting->size,
+                'color' => $fitting->color,
+                'notes' => $fitting->notes,
+            ] : null,
         ]);
     }
 
     public function uploadPayment(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'order_number' => 'required|exists:orders,order_number',
             'amount' => 'required|integer|min:1',
             'method' => 'required|in:transfer,qris',
@@ -50,20 +67,14 @@ class TrackingController extends Controller
         ]);
 
         $order = Order::where('order_number', $request->order_number)->first();
-
-        // Simpan bukti
         $proofPath = $request->file('proof')->store('payment_proofs', 'public');
 
-        // Tentukan type pembayaran (DP jika belum pernah bayar, else installment)
-        $existingPayments = Payment::where('order_number', $order->order_number)->sum('amount');
-        $type = $existingPayments == 0 ? 'dp' : 'installment';
-
-        // Cek jika pembayaran ini membuat lunas
-        $totalPaidAfter = $existingPayments + $request->amount;
-        if ($totalPaidAfter >= $order->total_price) {
+        // Hitung type berdasarkan total confirmed saja
+        $existingConfirmed = $order->payments()->where('is_confirmed', true)->sum('amount');
+        $type = $existingConfirmed == 0 ? 'dp' : 'installment';
+        $totalAfter = $existingConfirmed + $request->amount;
+        if ($totalAfter >= $order->total_price) {
             $type = 'final';
-            $order->status = 'paid';
-            $order->save();
         }
 
         Payment::create([
@@ -73,7 +84,8 @@ class TrackingController extends Controller
             'payment_date' => now(),
             'method' => $request->method,
             'proof' => $proofPath,
-            'notes' => 'Upload oleh customer',
+            'is_confirmed' => false, // ❗ butuh konfirmasi admin
+            'notes' => 'Upload oleh customer, menunggu konfirmasi admin',
         ]);
 
         return response()->json(['message' => 'Bukti pembayaran terkirim, menunggu konfirmasi admin']);

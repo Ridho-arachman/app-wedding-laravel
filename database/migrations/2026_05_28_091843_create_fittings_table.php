@@ -12,11 +12,11 @@ return new class extends Migration
             $table->id();
             $table->string('order_number');
             $table->date('fitting_date')->nullable();
-            $table->integer('total_clothes')->nullable(); // jumlah kebutuhan pakaian
-            $table->string('size')->nullable(); // ukuran baju
-            $table->string('color')->nullable(); // pilihan warna
-            $table->text('notes')->nullable(); // kebutuhan lain
-            $table->enum('status', ['scheduled', 'completed', 'cancelled'])->default('scheduled');
+            $table->integer('total_clothes')->nullable();       // jumlah kebutuhan pakaian
+            $table->string('size')->nullable();                // ukuran baju
+            $table->string('color')->nullable();               // pilihan warna
+            $table->text('notes')->nullable();                 // kebutuhan lain
+            $table->enum('status', ['pending', 'scheduled', 'completed', 'cancelled'])->default('pending');
             $table->timestamps();
 
             $table->foreign('order_number')->references('order_number')->on('orders')->cascadeOnDelete();

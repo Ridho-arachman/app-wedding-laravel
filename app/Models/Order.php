@@ -132,4 +132,57 @@ class Order extends Model
             'cancelled' => 'red',
         ][$this->status] ?? 'gray';
     }
+
+    public function canScheduleFitting()
+    {
+        $minRequired = $this->total_price * 0.5;
+        return $this->total_paid >= $minRequired;
+    }
+
+    protected static function booted()
+    {
+        static::updating(function ($order) {
+            // Cek apakah status berubah
+            if ($order->isDirty('status')) {
+                $oldStatus = $order->getOriginal('status');
+                $newStatus = $order->status;
+
+                // Saat berubah dari pending ke dp_paid
+                if ($oldStatus == 'pending' && $newStatus == 'dp_paid') {
+                    // Buat payment DP jika belum ada
+                    $existingDp = Payment::where('order_number', $order->order_number)
+                        ->where('type', 'dp')
+                        ->exists();
+                    if (!$existingDp) {
+                        Payment::create([
+                            'order_number' => $order->order_number,
+                            'type' => 'dp',
+                            'amount' => $order->dp_amount,
+                            'payment_date' => now(),
+                            'method' => 'transfer', // default, admin bisa edit nanti
+                            'proof' => null,
+                            'notes' => 'Otomatis dari update status DP',
+                        ]);
+                    }
+                }
+
+                // Saat berubah menjadi paid (lunas)
+                if ($newStatus == 'paid') {
+                    $totalPaid = $order->payments()->sum('amount');
+                    $remaining = $order->total_price - $totalPaid;
+                    if ($remaining > 0) {
+                        Payment::create([
+                            'order_number' => $order->order_number,
+                            'type' => 'final',
+                            'amount' => $remaining,
+                            'payment_date' => now(),
+                            'method' => 'transfer',
+                            'proof' => null,
+                            'notes' => 'Otomatis dari update status lunas',
+                        ]);
+                    }
+                }
+            }
+        });
+    }
 }

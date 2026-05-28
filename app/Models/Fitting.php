@@ -9,6 +9,7 @@ class Fitting extends Model
 {
     use HasFactory;
 
+    protected $table = 'fittings';
     protected $fillable = [
         'order_number',
         'fitting_date',
@@ -16,7 +17,6 @@ class Fitting extends Model
         'size',
         'color',
         'notes',
-        'status',
     ];
 
     protected $casts = [
