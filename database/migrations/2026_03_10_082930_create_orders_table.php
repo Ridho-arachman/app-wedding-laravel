@@ -11,39 +11,23 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create("orders", function (Blueprint $table) {
-            $table->string("order_number")->primary(); // WO-2025-0001
+            $table->string("order_number")->primary();
             $table->string("customer_name");
             $table->string("customer_phone");
             $table->text("customer_address")->nullable();
             $table->date("event_date");
-            $table->string("package_code")->nullable(); // foreign key ke packages
-            $table->integer("total_price");
-            $table->integer("dp_amount");
+            $table->string("package_code")->nullable();
+            $table->integer("package_price")->nullable(); // harga paket asli
+            $table->integer("total_price"); // final setelah adjustment
+            $table->integer("dp_amount")->default(0);
             $table->integer("additional_charge")->default(0);
             $table->string("charge_description")->nullable();
-            $table
-                ->enum("status", [
-                    "dp_paid",
-                    "installment",
-                    "paid",
-                    "completed",
-                    "cancelled",
-                ])
-                ->default("dp_paid");
+            $table->enum("status", ["pending", "dp_paid", "installment", "paid", "completed", "cancelled"])->default("pending");
             $table->text("notes")->nullable();
             $table->foreignId("created_by")->constrained("users");
             $table->timestamps();
 
-            // Foreign key ke packages
-            $table
-                ->foreign("package_code")
-                ->references("code")
-                ->on("packages")
-                ->nullOnDelete();
-
-            $table->index("order_number");
-            $table->index("event_date");
-            $table->index("status");
+            $table->foreign("package_code")->references("code")->on("packages")->nullOnDelete();
         });
     }
 

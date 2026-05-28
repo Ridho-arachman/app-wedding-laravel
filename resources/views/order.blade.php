@@ -3,130 +3,264 @@
 @section('title', 'Pesan Paket Wedding - Farisa Wedding Organizer')
 
 @section('content')
-    <!-- Hero Section -->
-    <section class="relative bg-cover bg-center py-20" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1600');">
-        <div class="container mx-auto px-4 text-center text-white">
-            <h1 class="text-4xl md:text-5xl font-bold mb-4">Pesan <span class="text-pink-400">Paket Wedding</span></h1>
-            <div class="w-20 h-1 bg-pink-400 mx-auto mb-4"></div>
-            <p class="text-lg max-w-2xl mx-auto">Isi form di bawah ini untuk memesan paket wedding impian Anda</p>
+<!-- Hero Section -->
+<section class="relative bg-cover bg-center py-20" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1600');">
+    <div class="container mx-auto px-4 text-center text-white">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">Pesan <span class="text-pink-400">Paket Wedding</span></h1>
+        <div class="w-20 h-1 bg-pink-400 mx-auto mb-4"></div>
+        <p class="text-lg max-w-2xl mx-auto">Isi form di bawah ini untuk memesan paket wedding impian Anda</p>
+    </div>
+</section>
+
+<!-- Order Form Section -->
+<section class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto">
+            <!-- Alert Success -->
+            @if(session('success'))
+                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-6">
+                    <i class="fas fa-check-circle mr-2"></i> {{ session('success') }}
+                </div>
+            @endif
+
+            <!-- Alert Error -->
+            @if(session('error'))
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6">
+                    <i class="fas fa-exclamation-circle mr-2"></i> {{ session('error') }}
+                </div>
+            @endif
+
+            <!-- Alert Validation Errors -->
+            @if($errors->any())
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6">
+                    <i class="fas fa-exclamation-circle mr-2"></i> 
+                    <ul class="list-disc list-inside">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <!-- Form Pemesanan -->
+            <form id="orderForm" action="{{ route('order.submit') }}" method="POST" class="bg-white rounded-xl shadow-lg p-8">
+                @csrf
+                
+                <!-- Pilih Paket -->
+                <div class="mb-6">
+                    <label for="package_code" class="block text-gray-700 font-semibold mb-2">Pilih Paket Wedding <span class="text-red-500">*</span></label>
+                    <select name="package_code" id="package_code" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                        <option value="">-- Pilih Paket --</option>
+                        @foreach($packages as $pkg)
+                            <option value="{{ $pkg->code }}" {{ (request()->get('package') == $pkg->code || old('package_code') == $pkg->code) ? 'selected' : '' }}>
+                                {{ $pkg->name }} - Rp {{ number_format($pkg->price, 0, ',', '.') }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Detail Paket yang Dipilih -->
+                <div id="packageDetail" class="hidden mb-6 bg-gray-50 rounded-lg p-4">
+                    <h3 class="font-semibold text-gray-800 mb-2">Detail Paket:</h3>
+                    <div id="packageItemsList"></div>
+                    <div class="mt-2 pt-2 border-t border-gray-300">
+                        <span class="font-bold">Harga Paket:</span>
+                        <span id="packagePrice" class="text-pink-500 font-bold ml-2">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Adjustment Items -->
+                <div id="adjustmentSection" class="hidden mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3">Tambah/Kurang Item (Opsional)</h3>
+                    <div id="adjustmentItems" class="space-y-3"></div>
+                    <button type="button" id="addAdjustmentBtn" class="text-pink-500 text-sm hover:underline mt-2">
+                        <i class="fas fa-plus mr-1"></i>Tambah Adjustment
+                    </button>
+                </div>
+
+                <!-- Total Harga -->
+                <div id="totalSection" class="hidden mb-6 p-4 bg-pink-50 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gray-800 text-lg">Total Harga:</span>
+                        <span id="totalPrice" class="font-bold text-pink-500 text-2xl">Rp 0</span>
+                    </div>
+                    <div class="text-sm text-gray-500 mt-1">
+                        *DP yang harus dibayarkan: Rp 1.000.000 (non-refundable)
+                    </div>
+                </div>
+
+                <!-- Data Customer -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div>
+                        <label for="customer_name" class="block text-gray-700 font-semibold mb-2">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <input type="text" name="customer_name" id="customer_name" value="{{ old('customer_name') }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                    </div>
+                    <div>
+                        <label for="customer_phone" class="block text-gray-700 font-semibold mb-2">Nomor Telepon/WA <span class="text-red-500">*</span></label>
+                        <input type="tel" name="customer_phone" id="customer_phone" value="{{ old('customer_phone') }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label for="event_date" class="block text-gray-700 font-semibold mb-2">Tanggal Acara <span class="text-red-500">*</span></label>
+                    <input type="date" name="event_date" id="event_date" value="{{ old('event_date') }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                    <div id="dateAvailability" class="text-sm mt-1"></div>
+                </div>
+
+                <div class="mt-4">
+                    <label for="customer_address" class="block text-gray-700 font-semibold mb-2">Alamat Acara</label>
+                    <textarea name="customer_address" id="customer_address" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">{{ old('customer_address') }}</textarea>
+                </div>
+
+                <div class="mt-4">
+                    <label for="notes" class="block text-gray-700 font-semibold mb-2">Catatan / Permintaan Khusus</label>
+                    <textarea name="notes" id="notes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">{{ old('notes') }}</textarea>
+                </div>
+
+                <div class="mt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <a href="{{ route('packages.index') }}" class="text-gray-500 hover:text-pink-500 transition">
+                        <i class="fas fa-arrow-left mr-2"></i>Kembali ke Paket
+                    </a>
+                    <button type="submit" class="bg-pink-500 text-white px-8 py-3 rounded-full hover:bg-pink-600 transition duration-300 font-semibold">
+                        <i class="fas fa-paper-plane mr-2"></i>Kirim Pesanan
+                    </button>
+                </div>
+            </form>
         </div>
-    </section>
-
-    <!-- Order Form Section -->
-    <section class="py-16 bg-gray-50">
-        <div class="container mx-auto px-4">
-            <div class="max-w-4xl mx-auto">
-                <!-- Alert Success -->
-                @if(session('success'))
-                    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-6">
-                        <i class="fas fa-check-circle mr-2"></i> {{ session('success') }}
-                    </div>
-                @endif
-
-                <!-- Alert Error -->
-                @if(session('error'))
-                    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6">
-                        <i class="fas fa-exclamation-circle mr-2"></i> {{ session('error') }}
-                    </div>
-                @endif
-
-                <!-- Package Info Card (jika ada package yang dipilih) -->
-                @if(request()->has('package'))
-                    @php
-                        $selectedPackage = \App\Models\Package::where('code', request()->get('package'))->first();
-                    @endphp
-                    @if($selectedPackage)
-                        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
-                            <div class="flex justify-between items-center">
-                                <div>
-                                    <h3 class="font-bold text-xl text-gray-800">Paket: {{ $selectedPackage->name }}</h3>
-                                    <p class="text-pink-500 font-semibold">Rp {{ number_format($selectedPackage->price, 0, ',', '.') }}</p>
-                                </div>
-                                <a href="{{ url('/packages') }}" class="text-pink-500 hover:underline">Ganti Paket</a>
-                            </div>
-                        </div>
-                    @endif
-                @endif
-
-                <!-- Order Form -->
-                <form action="{{ route('order.submit') }}" method="POST" class="bg-white rounded-xl shadow-lg p-8">
-                    @csrf
-                    
-                    <!-- Package Code (Hidden) -->
-                    <input type="hidden" name="package_code" value="{{ request()->get('package', '') }}">
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Nama Lengkap -->
-                        <div class="col-span-2 md:col-span-1">
-                            <label for="customer_name" class="block text-gray-700 font-semibold mb-2">Nama Lengkap <span class="text-red-500">*</span></label>
-                            <input type="text" id="customer_name" name="customer_name" value="{{ old('customer_name') }}" 
-                                class="w-full px-4 py-3 border  rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent @error('customer_name') border-red-500 @enderror"
-                                placeholder="Masukkan nama lengkap Anda" required>
-                            @error('customer_name')
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Email -->
-                        <div class="col-span-2 md:col-span-1">
-                            <label for="customer_email" class="block text-gray-700 font-semibold mb-2">Email <span class="text-red-500">*</span></label>
-                            <input type="email" id="customer_email" name="customer_email" value="{{ old('customer_email') }}" 
-                                class="w-full px-4 py-3 border  rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent @error('customer_email') border-red-500 @enderror"
-                                placeholder="Masukkan email Anda" required>
-                            @error('customer_email')
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Nomor Telepon -->
-                        <div class="col-span-2 md:col-span-1">
-                            <label for="customer_phone" class="block text-gray-700 font-semibold mb-2">Nomor Telepon/WA <span class="text-red-500">*</span></label>
-                            <input type="tel" id="customer_phone" name="customer_phone" value="{{ old('customer_phone') }}" 
-                                class="w-full px-4 py-3 border  rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent @error('customer_phone') border-red-500 @enderror"
-                                placeholder="Contoh: 081234567890" required>
-                            @error('customer_phone')
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Tanggal Acara -->
-                        <div class="col-span-2 md:col-span-1">
-                            <label for="event_date" class="block text-gray-700 font-semibold mb-2">Tanggal Acara <span class="text-red-500">*</span></label>
-                            <input type="date" id="event_date" name="event_date" value="{{ old('event_date') }}" 
-                                class="w-full px-4 py-3 border  rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent @error('event_date') border-red-500 @enderror"
-                                required>
-                            @error('event_date')
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Alamat Acara -->
-                        <div class="col-span-2">
-                            <label for="event_address" class="block text-gray-700 font-semibold mb-2">Alamat Acara</label>
-                            <textarea id="event_address" name="event_address" rows="2" 
-                                class="w-full px-4 py-3 border  rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                                placeholder="Masukkan alamat lengkap lokasi acara">{{ old('event_address') }}</textarea>
-                        </div>
-
-                        <!-- Catatan Khusus -->
-                        <div class="col-span-2">
-                            <label for="special_requests" class="block text-gray-700 font-semibold mb-2">Catatan / Permintaan Khusus</label>
-                            <textarea id="special_requests" name="special_requests" rows="3" 
-                                class="w-full px-4 py-3 border  rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                                placeholder="Tulis catatan atau permintaan khusus Anda di sini...">{{ old('special_requests') }}</textarea>
-                        </div>
-                    </div>
-
-                    <div class="mt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-                        <a href="{{ url('/packages') }}" class="text-gray-500 hover:text-pink-500 transition">
-                            <i class="fas fa-arrow-left mr-2"></i>Kembali ke Paket
-                        </a>
-                        <button type="submit" class="bg-pink-500 text-white px-8 py-3 rounded-full hover:bg-pink-600 transition duration-300 font-semibold">
-                            <i class="fas fa-paper-plane mr-2"></i>Kirim Pesanan
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </section>
+    </div>
+</section>
 @endsection
+
+@push('scripts')
+<script>
+    // Data items (dikirim dari controller via JSON)
+    const allItems = @json($items ?? []);
+    const packagesData = @json($packages);
+    const packageItemsApiUrl = "{{ url('/api/package-items') }}";
+
+    let currentPackage = null;
+    let adjustmentCount = 0;
+
+    document.getElementById('package_code').addEventListener('change', function() {
+        const packageCode = this.value;
+        if (packageCode) {
+            currentPackage = packagesData.find(p => p.code === packageCode);
+            if (currentPackage) {
+                loadPackageDetail(currentPackage);
+                document.getElementById('packageDetail').classList.remove('hidden');
+                document.getElementById('adjustmentSection').classList.remove('hidden');
+                document.getElementById('totalSection').classList.remove('hidden');
+            }
+        } else {
+            document.getElementById('packageDetail').classList.add('hidden');
+            document.getElementById('adjustmentSection').classList.add('hidden');
+            document.getElementById('totalSection').classList.add('hidden');
+        }
+    });
+
+    function loadPackageDetail(package) {
+        fetch(`${packageItemsApiUrl}/${package.code}`)
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById('packageItemsList');
+                if (data.items && data.items.length > 0) {
+                    container.innerHTML = '<div class="space-y-1">' + data.items.map(item => 
+                        `<div class="flex justify-between text-sm">
+                            <span>• ${item.name} x${item.pivot.quantity}</span>
+                            <span>Rp ${formatNumber(item.price * item.pivot.quantity)}</span>
+                        </div>`
+                    ).join('') + '</div>';
+                } else {
+                    container.innerHTML = '<p class="text-gray-500 text-sm">Tidak ada item dalam paket ini</p>';
+                }
+                document.getElementById('packagePrice').innerText = 'Rp ' + formatNumber(package.price);
+                calculateTotal();
+            })
+            .catch(err => {
+                console.error('Error loading package details:', err);
+            });
+    }
+
+    document.getElementById('addAdjustmentBtn').addEventListener('click', function() {
+        const container = document.getElementById('adjustmentItems');
+        const index = adjustmentCount++;
+        const div = document.createElement('div');
+        div.className = 'adjustment-item flex gap-3 items-center';
+        div.innerHTML = `
+            <select name="adjustments[${index}][item_code]" class="flex-1 px-3 py-2 border rounded-lg adjustment-item-select">
+                <option value="">Pilih Item</option>
+                ${allItems.map(item => `<option value="${item.code}">${item.name} (Rp ${formatNumber(item.price)})</option>`).join('')}
+            </select>
+            <input type="number" name="adjustments[${index}][quantity]" placeholder="Qty (+/-)" class="w-24 px-3 py-2 border rounded-lg adjustment-item-qty" value="1">
+            <button type="button" class="remove-adjustment text-red-500 hover:text-red-700" onclick="this.parentElement.remove(); calculateTotal();">
+                <i class="fas fa-trash"></i>
+            </button>
+        `;
+        
+        const select = div.querySelector('.adjustment-item-select');
+        const qty = div.querySelector('.adjustment-item-qty');
+        select.addEventListener('change', calculateTotal);
+        qty.addEventListener('input', calculateTotal);
+        
+        container.appendChild(div);
+    });
+
+    function calculateTotal() {
+        if (!currentPackage) return;
+        
+        let total = currentPackage.price;
+        
+        document.querySelectorAll('.adjustment-item').forEach(item => {
+            const select = item.querySelector('.adjustment-item-select');
+            const qty = item.querySelector('.adjustment-item-qty');
+            if (select.value && qty.value && parseInt(qty.value) !== 0) {
+                const selectedItem = allItems.find(i => i.code === select.value);
+                if (selectedItem) {
+                    total += selectedItem.price * parseInt(qty.value);
+                }
+            }
+        });
+        
+        document.getElementById('totalPrice').innerText = 'Rp ' + formatNumber(total);
+    }
+
+    // Cek ketersediaan tanggal
+    let dateCheckTimeout;
+    document.getElementById('event_date').addEventListener('change', function() {
+        const date = this.value;
+        const availabilityDiv = document.getElementById('dateAvailability');
+        
+        if (date) {
+            availabilityDiv.innerHTML = '<span class="text-gray-500"><i class="fas fa-spinner fa-spin mr-1"></i>Memeriksa...</span>';
+            
+            // Debounce untuk menghindari terlalu banyak request
+            clearTimeout(dateCheckTimeout);
+            dateCheckTimeout = setTimeout(() => {
+                fetch(`{{ route('order.check-date') }}?date=${date}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.available) {
+                            availabilityDiv.innerHTML = '<span class="text-green-500"><i class="fas fa-check-circle mr-1"></i>' + data.message + '</span>';
+                        } else {
+                            availabilityDiv.innerHTML = '<span class="text-red-500"><i class="fas fa-times-circle mr-1"></i>' + data.message + '</span>';
+                        }
+                    })
+                    .catch(err => {
+                        availabilityDiv.innerHTML = '<span class="text-red-500"><i class="fas fa-exclamation-circle mr-1"></i>Gagal memeriksa tanggal</span>';
+                    });
+            }, 500);
+        } else {
+            availabilityDiv.innerHTML = '';
+        }
+    });
+
+    function formatNumber(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    // Trigger change jika ada package dari URL
+    if (document.getElementById('package_code').value) {
+        document.getElementById('package_code').dispatchEvent(new Event('change'));
+    }
+</script>
+@endpush

@@ -14,6 +14,7 @@
                 <a href="{{ url('/gallery') }}" class="text-gray-700 hover:text-pink-500 transition duration-300 {{ request()->is('gallery*') ? 'text-pink-500 border-b-2 border-pink-500' : '' }}">Galeri</a>
                 <a href="{{ url('/about') }}" class="text-gray-700 hover:text-pink-500 transition duration-300 {{ request()->is('about*') ? 'text-pink-500 border-b-2 border-pink-500' : '' }}">Tentang Kami</a>
                 <a href="{{ url('/contact') }}" class="text-gray-700 hover:text-pink-500 transition duration-300 {{ request()->is('contact*') ? 'text-pink-500 border-b-2 border-pink-500' : '' }}">Kontak</a>
+                <a href="{{ url('/tracking') }}" class="text-gray-700 hover:text-pink-500 transition duration-300 {{ request()->is('tracking*') ? 'text-pink-500 border-b-2 border-pink-500' : '' }}">Cek Pesanan</a>
             </div>
 
             <!-- Desktop Buttons -->
@@ -39,6 +40,7 @@
             <a href="{{ url('/gallery') }}" class="block text-gray-700 hover:text-pink-500 transition py-2 {{ request()->is('gallery*') ? 'text-pink-500' : '' }}">Galeri</a>
             <a href="{{ url('/about') }}" class="block text-gray-700 hover:text-pink-500 transition py-2 {{ request()->is('about*') ? 'text-pink-500' : '' }}">Tentang Kami</a>
             <a href="{{ url('/contact') }}" class="block text-gray-700 hover:text-pink-500 transition py-2 {{ request()->is('contact*') ? 'text-pink-500' : '' }}">Kontak</a>
+            <a href="{{ url('/tracking') }}" class="block text-gray-700 hover:text-pink-500 transition py-2 {{ request()->is('tracking*') ? 'text-pink-500' : '' }}">Cek Pesanan</a>
             <a href="{{ url('/order') }}" class="block bg-green-500 text-white px-5 py-2 rounded-full text-center hover:bg-green-600 transition">
                 <i class="fas fa-shopping-cart mr-2"></i>Pesan Sekarang
             </a>

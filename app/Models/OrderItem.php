@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -8,28 +9,29 @@ class OrderItem extends Model
 {
     use HasFactory;
 
-    protected $table = "order_items";
     protected $fillable = [
-        "order_number",
-        "item_code",
-        "quantity",
-        "unit",
-        "price_per_unit",
+        'order_number',
+        'item_code',
+        'item_name',
+        'quantity',
+        'price_per_unit',
+        'subtotal',
+        'type',
     ];
 
-    /**
-     * Relasi ke Order
-     */
+    protected $casts = [
+        'quantity' => 'integer',
+        'price_per_unit' => 'integer',
+        'subtotal' => 'integer',
+    ];
+
     public function order()
     {
-        return $this->belongsTo(Order::class, "order_number", "order_number");
+        return $this->belongsTo(Order::class, 'order_number', 'order_number');
     }
 
-    /**
-     * Relasi ke Item
-     */
     public function item()
     {
-        return $this->belongsTo(Item::class, "item_code", "code");
+        return $this->belongsTo(Item::class, 'item_code', 'code');
     }
 }

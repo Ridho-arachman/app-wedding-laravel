@@ -6,7 +6,9 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MidtransController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PackageController;
+use App\Http\Controllers\TrackingController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -18,8 +20,15 @@ Route::post('/contact', [ContactController::class, 'submit'])->name('contact.sub
 
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
 
+// Order routes
 Route::get('/order', [OrderController::class, 'index'])->name('order.index');
+Route::get('/order/check-date', [OrderController::class, 'checkDate'])->name('order.check-date');
 Route::post('/order', [OrderController::class, 'submit'])->name('order.submit');
+Route::get('/order/success/{order}', [OrderController::class, 'success'])->name('order.success');
+
+Route::get('/tracking/{orderNumber}', [TrackingController::class, 'show'])->name('tracking.show');
+Route::get('/tracking', fn() => view('tracking'))->name('tracking');
+Route::post('/upload-payment', [TrackingController::class, 'uploadPayment'])->name('upload.payment');
 
 // Halaman packages (opsional)
 Route::get('/packages', [PackageController::class, 'index'])->name('packages.index');
@@ -60,6 +69,11 @@ Route::get("/admin/invoice/{payment}", [
     InvoiceController::class,
     "generate",
 ])->name("admin.invoice");
-// Route::get("/invoice/{order}", [InvoiceController::class, "download"])->name(
-//     "invoice.pdf",
-// );
+
+
+Route::get('/api/package-items/{code}', function ($code) {
+    $package = \App\Models\Package::with('items')->where('code', $code)->first();
+    return response()->json([
+        'items' => $package ? $package->items : []
+    ]);
+});

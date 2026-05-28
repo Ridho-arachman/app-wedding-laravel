@@ -14,21 +14,15 @@ return new class extends Migration {
             $table->id();
             $table->string("order_number");
             $table->string("item_code");
-            $table->integer("quantity");
-            $table->string("unit")->nullable();
-            $table->integer("price_per_unit")->nullable();
+            $table->string("item_name");
+            $table->integer("quantity"); // BISA POSITIF (tambah) atau NEGATIF (kurang)
+            $table->integer("price_per_unit");
+            $table->integer("subtotal"); // quantity * price_per_unit
+            $table->enum("type", ["package_item", "custom_addition", "custom_reduction"])->default("custom_addition");
             $table->timestamps();
 
-            $table
-                ->foreign("order_number")
-                ->references("order_number")
-                ->on("orders")
-                ->cascadeOnDelete();
-            $table
-                ->foreign("item_code")
-                ->references("code")
-                ->on("items")
-                ->restrictOnDelete();
+            $table->foreign("order_number")->references("order_number")->on("orders")->cascadeOnDelete();
+            $table->foreign("item_code")->references("code")->on("items")->restrictOnDelete();
         });
     }
 
