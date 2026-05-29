@@ -2,7 +2,7 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Admin\Widgets\PendingMidtransWidget;
+use App\Filament\Admin\Widgets\PendingConfirmationsWidget;
 use App\Filament\Admin\Widgets\RecentOrdersWidget;
 use App\Filament\Admin\Widgets\ReportsWidget;
 use App\Filament\Admin\Widgets\RevenueChartWidget;
@@ -56,7 +56,7 @@ class AdminPanelProvider extends PanelProvider
                 AccountWidget::class,
                 StatsOverviewWidget::class,
                 RecentOrdersWidget::class,
-                PendingMidtransWidget::class,
+                PendingConfirmationsWidget::class,
                 RevenueChartWidget::class,
             ])
             ->middleware([

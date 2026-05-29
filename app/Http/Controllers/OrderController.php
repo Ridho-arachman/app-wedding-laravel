@@ -74,8 +74,6 @@ class OrderController extends Controller
             'adjustments.*.item_code' => 'required_with:adjustments.*|exists:items,code',
             'adjustments.*.quantity' => 'required_with:adjustments.*|integer',
             'notes' => 'nullable|string',
-            'is_outside_city' => 'nullable|boolean',
-            'is_narrow_alley' => 'nullable|boolean',
         ]);
 
         // Cek ketersediaan tanggal
@@ -131,8 +129,6 @@ class OrderController extends Controller
                 'additional_charge' => $additionalCharge,
                 'charge_description' => $chargeDescription,
                 'status' => 'pending',
-                'is_outside_city' => $request->boolean('is_outside_city'),
-                'is_narrow_alley' => $request->boolean('is_narrow_alley'),
                 'notes' => $validated['notes'],
                 'created_by' => 1, // sesuaikan
             ]);

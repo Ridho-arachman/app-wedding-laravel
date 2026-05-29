@@ -1,5 +1,4 @@
 <?php
-// app/Filament/Admin/Resources/Orders/RelationManagers/PaymentsRelationManager.php
 
 namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
@@ -24,6 +23,18 @@ use Illuminate\Support\HtmlString;
 class PaymentsRelationManager extends RelationManager
 {
     protected static string $relationship = 'payments';
+
+    /**
+     * Tentukan apakah tombol "New Payment" boleh ditampilkan.
+     * Tombol disembunyikan jika order sudah lunas atau selesai.
+     */
+    public function canCreate(): bool
+    {
+        $order = $this->getOwnerRecord();
+        $remaining = $order->total_price - $order->payments()->where('is_confirmed', true)->sum('amount');
+        return $remaining > 0;
+    }
+
     public function getRecordTitle($record): string
     {
         $typeLabel = match ($record->type) {
@@ -72,7 +83,7 @@ class PaymentsRelationManager extends RelationManager
                     ->directory('payment_proofs')
                     ->visibility('public')
                     ->nullable()
-                    ->hintAction( // 👈 ganti suffixAction dengan hintAction (tersedia di semua versi Filament 3)
+                    ->hintAction(
                         Action::make('lihatBukti')
                             ->label('Lihat')
                             ->icon('heroicon-o-eye')
@@ -88,7 +99,7 @@ class PaymentsRelationManager extends RelationManager
                             })
                             ->modalSubmitAction(false)
                             ->modalCancelActionLabel('Tutup')
-                            ->visible(fn($get) => filled($get('proof'))) // hanya muncul jika sudah ada file
+                            ->visible(fn($get) => filled($get('proof')))
                     ),
                 Textarea::make('notes')
                     ->label('Catatan')
@@ -157,7 +168,8 @@ class PaymentsRelationManager extends RelationManager
                     ]),
             ])
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()
+                    ->visible(fn() => $this->canCreate()), // ❗ tombol hanya muncul jika canCreate() true
             ])
             ->actions([
                 ViewAction::make(),
@@ -172,7 +184,6 @@ class PaymentsRelationManager extends RelationManager
                         $order = $record->order;
                         $totalConfirmed = $order->payments()->where('is_confirmed', true)->sum('amount');
 
-                        // Update status order berdasarkan total confirmed
                         if ($totalConfirmed >= $order->total_price) {
                             $order->update(['status' => 'paid']);
                         } elseif ($totalConfirmed >= $order->dp_amount && $order->status == 'pending') {
@@ -181,7 +192,6 @@ class PaymentsRelationManager extends RelationManager
                             $order->update(['status' => 'installment']);
                         }
 
-                        // 🔁 Kirim event ke halaman edit order (parent)
                         $this->dispatch('refresh-payment-summary');
 
                         \Filament\Notifications\Notification::make()
@@ -189,6 +199,7 @@ class PaymentsRelationManager extends RelationManager
                             ->title('Pembayaran dikonfirmasi')
                             ->send();
                     }),
-            ]);
+            ])
+            ->bulkActions([]); // tidak perlu bulk delete karena payment tidak boleh dihapus massal
     }
 }

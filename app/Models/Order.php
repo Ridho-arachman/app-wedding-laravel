@@ -29,6 +29,8 @@ class Order extends Model
         'status',
         'notes',
         'created_by',
+        'is_outside_city',
+        'is_narrow_alley',
     ];
 
     protected $casts = [

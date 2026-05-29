@@ -12,6 +12,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Hidden;
 use App\Models\Package;
 use Carbon\Carbon;
 
@@ -43,6 +44,9 @@ class OrderForm
                                         if ($package) {
                                             $set('package_price', $package->price);
                                             $set('total_price', $package->price);
+                                            // Reset old_additional_charge dan additional_charge
+                                            $set('additional_charge', 0);
+                                            $set('old_additional_charge', 0);
                                         }
                                     }
                                 }),
@@ -79,7 +83,8 @@ class OrderForm
                                         $record = $component->getContainer()->getRecord();
                                         $query = Order::whereDate('event_date', $date);
                                         if ($record) {
-                                            $query->where('id', '!=', $record->id);
+                                            // Perbaikan: gunakan order_number, bukan id
+                                            $query->where('order_number', '!=', $record->order_number);
                                         }
                                         $existingOrders = $query->get();
                                         $count = $existingOrders->count();
@@ -154,16 +159,32 @@ class OrderForm
                         Textarea::make('notes')
                             ->label('Catatan')
                             ->rows(2),
+
+                        // Biaya Tambahan dengan update otomatis realtime (perbaikan)
                         Grid::make(2)->schema([
                             TextInput::make('additional_charge')
                                 ->label('Biaya Tambahan (hasil survei)')
                                 ->numeric()
                                 ->prefix('Rp')
-                                ->default(0),
+                                ->default(0)
+                                ->live()
+                                ->afterStateUpdated(function ($state, $set, $get) {
+                                    $currentTotal = $get('total_price');
+                                    $oldAddCharge = $get('old_additional_charge') ?? 0;
+                                    $newAddCharge = intval($state);
+                                    $set('total_price', $currentTotal - $oldAddCharge + $newAddCharge);
+                                    $set('old_additional_charge', $newAddCharge);
+                                }),
                             TextInput::make('charge_description')
                                 ->label('Deskripsi Biaya Tambahan')
                                 ->maxLength(255),
                         ]),
+
+                        // Hidden field untuk menyimpan nilai additional_charge sebelumnya
+                        Hidden::make('old_additional_charge')
+                            ->default(fn($get, $livewire) => $livewire->getRecord()?->additional_charge ?? 0)
+                            ->reactive(),
+
                         Placeholder::make('payment_summary')
                             ->label('Ringkasan Pembayaran')
                             ->reactive()
@@ -177,6 +198,7 @@ class OrderForm
                                 return "✅ Total Terkonfirmasi: Rp " . number_format($totalConfirmed, 0, ',', '.') .
                                     "\n⚠️ Sisa Tagihan: Rp " . number_format($remaining, 0, ',', '.');
                             })
+                            ->columnSpanFull(),
                     ])
                     ->columnSpanFull(),
             ]);

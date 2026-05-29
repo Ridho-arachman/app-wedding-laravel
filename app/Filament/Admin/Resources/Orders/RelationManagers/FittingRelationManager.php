@@ -2,15 +2,19 @@
 
 namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
+use App\Models\Cloth;
+use App\Models\Order;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\BadgeColumn;
@@ -24,38 +28,65 @@ class FittingRelationManager extends RelationManager
 
     protected static ?string $recordTitleAttribute = 'id';
 
+    public static function canViewForRecord($ownerRecord, string $pageClass): bool
+    {
+        if (!$ownerRecord instanceof Order) {
+            return false;
+        }
+        return $ownerRecord->canFitting();
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema
             ->components([
                 Section::make()
                     ->schema([
-                        DatePicker::make('fitting_date')
-                            ->label('Tanggal Fitting')
-                            ->required(),
-                        TextInput::make('total_clothes')
-                            ->label('Jumlah Pakaian')
-                            ->numeric()
-                            ->minValue(1),
-                        TextInput::make('size')
-                            ->label('Ukuran Baju')
-                            ->maxLength(50),
-                        TextInput::make('color')
-                            ->label('Pilihan Warna')
-                            ->maxLength(50),
+                        Grid::make(2)
+                            ->schema([
+                                DatePicker::make('fitting_date')
+                                    ->label('Tanggal Fitting')
+                                    ->required(),
+                                Select::make('status')
+                                    ->label('Status')
+                                    ->options([
+                                        'pending'   => 'Menunggu',
+                                        'scheduled' => 'Dijadwalkan',
+                                        'completed' => 'Selesai',
+                                        'cancelled' => 'Dibatalkan',
+                                    ])
+                                    ->required(),
+                            ]),
                         Textarea::make('notes')
                             ->label('Catatan')
-                            ->rows(2),
-                        Select::make('status')
-                            ->label('Status')
-                            ->options([
-                                'pending'   => 'Menunggu',
-                                'scheduled' => 'Dijadwalkan',
-                                'completed' => 'Selesai',
-                                'cancelled' => 'Dibatalkan',
+                            ->rows(2)
+                            ->columnSpanFull(),
+                        // Repeater untuk detail baju
+                        Repeater::make('items')
+                            ->label('Daftar Baju')
+                            ->relationship()
+                            ->schema([
+                                Select::make('cloth_id')
+                                    ->label('Pilih Baju')
+                                    ->options(Cloth::where('is_active', true)->pluck('name', 'id'))
+                                    ->required()
+                                    ->searchable(),
+                                TextInput::make('size')
+                                    ->label('Ukuran')
+                                    ->required()
+                                    ->maxLength(10),
+                                TextInput::make('quantity')
+                                    ->label('Jumlah')
+                                    ->required()
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->default(1),
                             ])
-                            ->required(),
-                    ]),
+                            ->columns(3)
+                            ->defaultItems(0)
+                            ->addActionLabel('Tambah Baju'),
+                    ])
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -66,12 +97,14 @@ class FittingRelationManager extends RelationManager
                 TextColumn::make('fitting_date')
                     ->label('Tanggal')
                     ->date('d M Y'),
-                TextColumn::make('total_clothes')
-                    ->label('Jumlah Pakaian'),
-                TextColumn::make('size')
-                    ->label('Ukuran'),
-                TextColumn::make('color')
-                    ->label('Warna'),
+                TextColumn::make('items')
+                    ->label('Detail Baju')
+                    ->getStateUsing(function ($record) {
+                        return $record->items->map(
+                            fn($item) =>
+                            $item->cloth?->name . ' (' . $item->size . ') x' . $item->quantity
+                        )->implode(', ');
+                    }),
                 TextColumn::make('notes')
                     ->label('Catatan')
                     ->limit(30),
@@ -109,6 +142,7 @@ class FittingRelationManager extends RelationManager
             ])
             ->bulkActions([
                 DeleteBulkAction::make(),
-            ]);
+            ])
+            ->defaultSort('fitting_date', 'desc');
     }
 }

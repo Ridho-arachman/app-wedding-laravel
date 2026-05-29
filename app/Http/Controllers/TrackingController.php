@@ -90,8 +90,19 @@ class TrackingController extends Controller
         ]);
 
         $order = Order::where('order_number', $request->order_number)->first();
+
+        // Hitung sisa tagihan (hanya payment yang sudah dikonfirmasi)
+        $totalConfirmed = $order->payments()->where('is_confirmed', true)->sum('amount');
+        $remaining = $order->total_price - $totalConfirmed;
+
+        // Validasi server: jumlah pembayaran tidak boleh melebihi sisa
+        if ($request->amount > $remaining) {
+            return response()->json(['message' => 'Jumlah pembayaran melebihi sisa tagihan.'], 422);
+        }
+
         $proofPath = $request->file('proof')->store('payment_proofs', 'public');
 
+        // Tentukan tipe pembayaran
         $existingConfirmed = $order->payments()->where('is_confirmed', true)->sum('amount');
         $type = $existingConfirmed == 0 ? 'dp' : 'installment';
         $totalAfter = $existingConfirmed + $request->amount;

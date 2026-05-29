@@ -27,4 +27,10 @@ class Fitting extends Model
     {
         return $this->belongsTo(Order::class, 'order_number', 'order_number');
     }
+
+
+    public function items()
+    {
+        return $this->hasMany(FittingItem::class);
+    }
 }

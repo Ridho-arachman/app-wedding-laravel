@@ -14,44 +14,29 @@ class ReportController extends Controller
 {
     public function exportExcel(Request $request)
     {
-        $start = Carbon::parse(
-            $request->get("start_date", now()->startOfMonth()),
-        );
-        $end = Carbon::parse($request->get("end_date", now()->endOfMonth()));
+        $start = Carbon::parse($request->get('start_date', now()->startOfMonth()));
+        $end = Carbon::parse($request->get('end_date', now()->endOfMonth()))->endOfDay();
 
         return Excel::download(
             new RevenueExport($start, $end),
-            "pendapatan_" .
-                $start->format("Ymd") .
-                "-" .
-                $end->format("Ymd") .
-                ".xlsx",
+            'pendapatan_' . $start->format('Ymd') . '-' . $end->format('Ymd') . '.xlsx'
         );
     }
 
     public function exportPdf(Request $request)
     {
-        $start = Carbon::parse(
-            $request->get("start_date", now()->startOfMonth()),
-        );
-        $end = Carbon::parse($request->get("end_date", now()->endOfMonth()));
+        $start = Carbon::parse($request->get('start_date', now()->startOfMonth()));
+        $end = Carbon::parse($request->get('end_date', now()->endOfMonth()))->endOfDay();
 
-        $payments = Payment::with("order")
-            ->whereBetween("payment_date", [$start, $end])
-            ->where(function ($q) {
-                $q->where("method", "cash")->orWhere(function ($q2) {
-                    $q2->where("method", "midtrans")->whereIn(
-                        "midtrans_status",
-                        ["settlement", "capture"],
-                    );
-                });
-            })
+        $payments = Payment::with('order')
+            ->where('is_confirmed', true)
+            ->whereBetween('payment_date', [$start, $end])
+            ->orderBy('payment_date', 'asc')
             ->get();
 
-        $pdf = Pdf::loadView(
-            "reports.revenue",
-            compact("payments", "start", "end"),
-        );
-        return $pdf->download("pendapatan.pdf");
+        $total = $payments->sum('amount'); // 🔁 tambahkan total
+
+        $pdf = Pdf::loadView('reports.revenue', compact('payments', 'start', 'end', 'total'));
+        return $pdf->download('pendapatan_' . $start->format('Ymd') . '-' . $end->format('Ymd') . '.pdf');
     }
 }

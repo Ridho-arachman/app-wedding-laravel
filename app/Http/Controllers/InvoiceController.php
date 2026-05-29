@@ -2,30 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Payment;
+use App\Models\Order;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Routing\Controller;
 
 class InvoiceController extends Controller
 {
-    public function generate(Payment $payment)
+    /**
+     * Generate dan unduh invoice untuk pesanan tertentu.
+     */
+    public function download($orderNumber)
     {
-        // Pastikan hanya pembayaran yang sukses yang bisa di-invoice (opsional)
-        if (
-            $payment->method === "midtrans" &&
-            $payment->midtrans_status !== "settlement"
-        ) {
-            abort(403, "Pembayaran belum sukses.");
-        }
+        // Ambil data order beserta relasi yang diperlukan
+        $order = Order::with(['package', 'orderItems.item'])
+            ->where('order_number', $orderNumber)
+            ->firstOrFail();
 
+        // Data yang akan dikirim ke view invoice
         $data = [
-            "payment" => $payment,
-            "order" => $payment->order,
-            "invoice_number" => "INV-" . $payment->id, // atau format lain
-            "date" => now(),
+            'order' => $order,
+            'payments' => $order->payments()->where('is_confirmed', true)->get(),
         ];
 
-        $pdf = Pdf::loadView("invoices.payment", $data);
-        return $pdf->download("invoice-" . $payment->id . ".pdf");
+        // Load view 'invoice' dan konversi ke PDF
+        $pdf = Pdf::loadView('invoice', $data);
+
+        // Unduh file dengan nama 'invoice-[nomor pesanan].pdf'
+        return $pdf->download('invoice-' . $order->order_number . '.pdf');
     }
 }

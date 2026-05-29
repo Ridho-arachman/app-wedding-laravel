@@ -7,11 +7,11 @@
                 <span class="font-bold text-xl text-gray-800">Farisa <span class="text-pink-500">WO</span></span>
             </a>
 
-            <!-- Desktop Menu dengan Dropdown -->
+            <!-- Desktop Menu dengan Dropdown (disederhanakan) -->
             <div class="hidden md:flex space-x-6 items-center">
                 <a href="{{ url('/') }}" class="text-gray-700 hover:text-pink-500 transition {{ request()->is('/') ? 'text-pink-500 border-b-2 border-pink-500' : '' }}">Beranda</a>
 
-                <!-- Dropdown Paket & Pesan -->
+                <!-- Dropdown Pesan -->
                 <div class="relative group">
                     <a href="#" class="text-gray-700 hover:text-pink-500 transition flex items-center gap-1">
                         Pesan <i class="fas fa-chevron-down text-xs"></i>
@@ -24,16 +24,10 @@
 
                 <a href="{{ url('/gallery') }}" class="text-gray-700 hover:text-pink-500 transition {{ request()->is('gallery*') ? 'text-pink-500 border-b-2 border-pink-500' : '' }}">Galeri</a>
 
-                <!-- Dropdown Koleksi -->
-                <div class="relative group">
-                    <a href="#" class="text-gray-700 hover:text-pink-500 transition flex items-center gap-1">
-                        Koleksi <i class="fas fa-chevron-down text-xs"></i>
-                    </a>
-                    <div class="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
-                        <a href="{{ route('clothes.index') }}" class="block px-4 py-2 text-gray-700 hover:bg-pink-50">Baju Pengantin</a>
-                        <a href="{{ url('/gallery') }}" class="block px-4 py-2 text-gray-700 hover:bg-pink-50">Dekorasi</a>
-                    </div>
-                </div>
+                <!-- Menu langsung Koleksi Baju (tanpa dropdown) -->
+                <a href="{{ route('clothes.index') }}" class="text-gray-700 hover:text-pink-500 transition {{ request()->is('clothes*') ? 'text-pink-500 border-b-2 border-pink-500' : '' }}">
+                    Koleksi Baju
+                </a>
 
                 <!-- Dropdown Info -->
                 <div class="relative group">

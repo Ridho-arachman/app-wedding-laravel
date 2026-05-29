@@ -78,6 +78,8 @@
 @push('scripts')
 <script>
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+    // Route untuk invoice (digenerate dari Laravel)
+    const invoiceRoute = @json(route('invoice.download', '__ORDER_NUMBER__'));
 
     function showToast(message, type = 'info') {
         const toast = document.getElementById('toast');
@@ -272,10 +274,19 @@
             }
             html += `</div>`;
 
-            // Tombol upload bukti
-            if (order.status !== 'paid' && order.status !== 'completed' && order.status !== 'cancelled') {
+            // Tombol aksi: jika lunas, tampilkan download invoice; jika belum, tampilkan upload bukti (dengan sisa tagihan)
+            if (order.status === 'paid' || order.status === 'completed') {
+                const invoiceUrl = invoiceRoute.replace('__ORDER_NUMBER__', order.order_number);
                 html += `<div class="mt-4 pt-4 border-t">
-                            <button onclick="showUploadForm('${order.order_number}')" class="bg-pink-500 text-white px-4 py-2 rounded-full text-sm hover:bg-pink-600 transition">
+                            <a href="${invoiceUrl}" target="_blank" class="bg-green-500 text-white px-4 py-2 rounded-full text-sm hover:bg-green-600 transition inline-flex items-center gap-2">
+                                <i class="fas fa-download"></i> Download Invoice
+                            </a>
+                            <p class="text-xs text-gray-500 mt-2">Pesanan sudah lunas. Terima kasih!</p>
+                         </div>`;
+            } else {
+                // Kirim remaining_payment ke fungsi showUploadForm
+                html += `<div class="mt-4 pt-4 border-t">
+                            <button onclick="showUploadForm('${order.order_number}', ${order.remaining_payment})" class="bg-pink-500 text-white px-4 py-2 rounded-full text-sm hover:bg-pink-600 transition">
                                 Upload Bukti Pembayaran
                             </button>
                          </div>`;
@@ -292,7 +303,8 @@
         }
     });
 
-    function showUploadForm(orderNumber) {
+    // Fungsi upload dengan validasi tidak melebihi sisa tagihan
+    function showUploadForm(orderNumber, remainingPayment) {
         const resultDiv = document.getElementById('trackingResult');
         const existing = document.getElementById('uploadFormContainer');
         if (existing) existing.remove();
@@ -303,18 +315,55 @@
                 <form id="uploadForm" enctype="multipart/form-data">
                     <input type="hidden" name="order_number" value="${orderNumber}">
                     <input type="hidden" name="_token" value="${csrfToken}">
-                    <div class="mb-2"><label class="block text-sm">Jumlah Pembayaran</label><input type="number" name="amount" class="w-full border rounded px-3 py-1" required></div>
-                    <div class="mb-2"><label class="block text-sm">Metode</label><select name="method" class="w-full border rounded px-3 py-1"><option value="transfer">Transfer Bank</option><option value="qris">QRIS</option></select></div>
-                    <div class="mb-2"><label class="block text-sm">Upload Bukti (foto/screenshot)</label><input type="file" name="proof" accept="image/*" required></div>
-                    <button type="submit" class="bg-green-500 text-white px-4 py-1 rounded text-sm">Kirim Bukti</button>
+                    <div class="mb-2">
+                        <label class="block text-sm">Jumlah Pembayaran</label>
+                        <input type="number" name="amount" id="uploadAmount" class="w-full border rounded px-3 py-1" required>
+                        <p class="text-xs text-gray-500 mt-1">Sisa tagihan: Rp ${formatNumber(remainingPayment)}</p>
+                    </div>
+                    <div class="mb-2">
+                        <label class="block text-sm">Metode</label>
+                        <select name="method" class="w-full border rounded px-3 py-1">
+                            <option value="transfer">Transfer Bank</option>
+                            <option value="qris">QRIS</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="block text-sm">Upload Bukti (foto/screenshot)</label>
+                        <input type="file" name="proof" accept="image/*" required>
+                    </div>
+                    <button type="submit" id="submitUploadBtn" class="bg-green-500 text-white px-4 py-1 rounded text-sm">Kirim Bukti</button>
                     <button type="button" onclick="document.getElementById('uploadFormContainer').remove()" class="ml-2 text-gray-500 text-sm">Batal</button>
                 </form>
             </div>
         `;
         resultDiv.insertAdjacentHTML('beforeend', uploadFormHtml);
 
+        const amountInput = document.getElementById('uploadAmount');
+        const submitBtn = document.getElementById('submitUploadBtn');
+
+        function validateAmount() {
+            let amount = parseFloat(amountInput.value);
+            if (isNaN(amount)) amount = 0;
+            if (amount > remainingPayment) {
+                showToast(`Jumlah pembayaran tidak boleh melebihi sisa tagihan (Rp ${formatNumber(remainingPayment)})`, 'error');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        amountInput.addEventListener('input', validateAmount);
+        validateAmount(); // initial check
+
         document.getElementById('uploadForm').addEventListener('submit', async function(e) {
             e.preventDefault();
+            const amount = parseFloat(amountInput.value);
+            if (amount > remainingPayment) {
+                showToast('Nominal melebihi sisa tagihan', 'error');
+                return;
+            }
             const submitBtn = this.querySelector('button[type="submit"]');
             const originalText = submitBtn.innerText;
             submitBtn.disabled = true;

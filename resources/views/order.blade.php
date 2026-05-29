@@ -86,18 +86,23 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                     <div>
                         <label for="customer_name" class="block text-gray-700 font-semibold mb-2">Nama Lengkap <span class="text-red-500">*</span></label>
-                        <input type="text" name="customer_name" id="customer_name" value="{{ old('customer_name') }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                        <input type="text" name="customer_name" id="customer_name" value="{{ old('customer_name') }}" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" 
+                               placeholder="Contoh: Andini Putri" required>
                     </div>
                     <div>
                         <label for="customer_phone" class="block text-gray-700 font-semibold mb-2">Nomor Telepon/WA <span class="text-red-500">*</span></label>
-                        <input type="tel" name="customer_phone" id="customer_phone" value="{{ old('customer_phone') }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                        <input type="tel" name="customer_phone" id="customer_phone" value="{{ old('customer_phone') }}" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" 
+                               placeholder="Contoh: 081234567890" required>
                     </div>
                 </div>
 
                 <!-- Tanggal & Venue -->
                 <div class="mt-4">
                     <label for="event_date" class="block text-gray-700 font-semibold mb-2">Tanggal Acara <span class="text-red-500">*</span></label>
-                    <input type="date" name="event_date" id="event_date" value="{{ old('event_date') }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
+                    <input type="date" name="event_date" id="event_date" value="{{ old('event_date') }}" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" required>
                     <div id="dateAvailability" class="text-sm mt-1"></div>
                 </div>
 
@@ -112,7 +117,9 @@
 
                 <div class="mt-4">
                     <label for="customer_address" class="block text-gray-700 font-semibold mb-2">Alamat Acara</label>
-                    <textarea name="customer_address" id="customer_address" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">{{ old('customer_address') }}</textarea>
+                    <textarea name="customer_address" id="customer_address" rows="2" 
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" 
+                              placeholder="Contoh: Jl. Raya Bahagia No. 123, Kec. Bahagia, Kota Bahagia">{{ old('customer_address') }}</textarea>
                 </div>
 
                 <!-- Kota / Wilayah -->
@@ -126,26 +133,12 @@
                     </select>
                 </div>
 
-                <!-- Kondisi Lokasi (checkbox) -->
-                <div class="mt-4">
-                    <label class="flex items-center space-x-3">
-                        <input type="checkbox" name="is_outside_city" id="is_outside_city" value="1" {{ old('is_outside_city') ? 'checked' : '' }} class="w-5 h-5 text-pink-500">
-                        <span class="text-gray-700 font-semibold">Lokasi di luar Kota Cilegon/Merak</span>
-                    </label>
-                    <p class="text-xs text-gray-500 mt-1">*Jika ya, akan dikenakan biaya tambahan (akan diinformasikan admin setelah survei).</p>
-                </div>
-
-                <div class="mt-3">
-                    <label class="flex items-center space-x-3">
-                        <input type="checkbox" name="is_narrow_alley" id="is_narrow_alley" value="1" {{ old('is_narrow_alley') ? 'checked' : '' }} class="w-5 h-5 text-pink-500">
-                        <span class="text-gray-700 font-semibold">Lokasi di area gang sempit (akses kurang dari 500 meter)</span>
-                    </label>
-                    <p class="text-xs text-gray-500 mt-1">*Jika ya, akan dikenakan biaya tambahan (akan diinformasikan admin setelah survei).</p>
-                </div>
-
+                <!-- Catatan -->
                 <div class="mt-4">
                     <label for="notes" class="block text-gray-700 font-semibold mb-2">Catatan / Permintaan Khusus</label>
-                    <textarea name="notes" id="notes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">{{ old('notes') }}</textarea>
+                    <textarea name="notes" id="notes" rows="3" 
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" 
+                              placeholder="Contoh: Dekorasi warna putih, tambahan kursi 50, menu catering khusus, dll">{{ old('notes') }}</textarea>
                 </div>
 
                 <div class="mt-8 flex flex-col md:flex-row justify-between items-center gap-4">

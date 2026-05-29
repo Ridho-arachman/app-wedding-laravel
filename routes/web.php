@@ -41,22 +41,8 @@ Route::post('/fitting', [FittingController::class, 'store'])->name('fitting.stor
 
 Route::get('/clothes', [ClothController::class, 'index'])->name('clothes.index');
 
-Route::prefix("midtrans")
-    ->name("midtrans.")
-    ->group(function () {
-        Route::get("/pay/{order}", [MidtransController::class, "pay"])->name(
-            "pay",
-        );
-        Route::get("/finish", [MidtransController::class, "finish"])->name(
-            "finish",
-        );
-        Route::post("/notification", [
-            MidtransController::class,
-            "notification",
-        ])
-            ->name("notification")
-            ->withoutMiddleware([VerifyCsrfToken::class]);
-    });
+Route::get('/invoice/{orderNumber}', [InvoiceController::class, 'download'])->name('invoice.download');
+
 
 Route::middleware(["auth"])
     ->prefix("admin/reports")
