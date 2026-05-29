@@ -1,233 +1,144 @@
-Berikut adalah **`README.md` profesional** untuk aplikasi **Wedding Organizer Desktop (Laravel + Filament v4 + NativePHP)** — siap pakai untuk repositori GitHub dan dokumentasi skripsi Anda.
+# Farisa Wedding Organizer
 
----
-
-# 🎉 Wedding Organizer Desktop App  
-*Aplikasi Manajemen Wedding Organizer Berbasis Desktop dengan Laravel, Filament, dan NativePHP*
-
-![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?logo=laravel)
-![Filament](https://img.shields.io/badge/Filament-4.x-10B981?logo=filament)
-![NativePHP](https://img.shields.io/badge/NativePHP-1.x-8E44AD)
-![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php)
-![License](https://img.shields.io/badge/License-MIT-blue)
-
-Aplikasi desktop untuk UMKM Wedding Organizer yang memungkinkan:
-- 🖥️ Manajemen paket, menu, dan inventaris barang  
-- 💰 Alur pembayaran DP & pelunasan (simulasi VA)  
-- 📄 Generate invoice PDF otomatis  
-- 🔔 Reminder H-7 & H-1 via notifikasi desktop  
-
-Dibangun dengan teknologi modern namun tetap offline-friendly — cocok untuk skripsi maupun produksi.
-
----
-
-## 📸 Preview
-
-| Dashboard Admin | Form Pesanan | Invoice PDF |
-|----------------|--------------|-------------|
-| ![Dashboard](screenshots/dashboard.png) | ![Order Form](screenshots/order-form.png) | ![Invoice](screenshots/invoice.png) |
-
-> ⚠️ Screenshot di atas hanya ilustrasi — sesuaikan dengan tangkapan layar aplikasi Anda.
-
----
+Sistem manajemen wedding organizer berbasis web dengan fitur pemesanan paket, pembayaran manual (QRIS/transfer), pelacakan pesanan, manajemen admin (Filament), dan laporan pendapatan.
 
 ## ✨ Fitur Utama
 
-### 🔐 **Keamanan & Akses**
-- Hanya admin yang bisa login (via Filament)
-- Pengunjung bisa akses halaman publik: landing, about, menu
+### Untuk Customer
 
-### 📦 **Manajemen Data**
-- Paket wedding (Silver, Gold, dll)  
-- Menu makanan & minuman  
-- Inventaris barang (meja, kursi, sound system)
+- **Lihat Paket Wedding** – Menampilkan daftar paket dengan detail item dan harga.
+- **Pemesanan Online** – Pilih paket, tambah/kurang item (adjustment), isi data diri, pilih tanggal acara & jenis venue.
+- **Cek Ketersediaan Tanggal** – Validasi bentrok jadwal (max 2 acara/hari, larangan dua tenda di hari sama).
+- **Upload Bukti Pembayaran** – Unggah bukti transfer/QRIS untuk DP, cicilan, atau pelunasan.
+- **Tracking Pesanan** – Cek status pesanan, riwayat pembayaran, sisa tagihan, dan galeri contoh baju.
+- **Download Invoice** (setelah lunas) – Unduh invoice PDF otomatis.
+- **Galeri Baju** – Lihat koleksi model baju sebagai referensi sebelum fitting.
 
-### 💳 **Transaksi & Pembayaran**
-- Pembuatan pesanan dengan hitung otomatis DP 50%  
-- Simulasi **Virtual Account** (BCA, Mandiri, BNI)  
-- Tombol *"Generate VA DP"* & *"Cek Status Pembayaran"*  
-- Log riwayat pembayaran (via `order_payments`)
+### Untuk Admin (Filament Panel)
 
-### 📄 **Dokumentasi Otomatis**
-- Generate **invoice PDF** berkualitas tinggi (Spatie Laravel PDF + Tailwind)  
-- Tampilan isi paket & riwayat bayar di invoice  
-- Simpan & download langsung dari Filament
+- **Manajemen Order** – Lihat, edit, hapus pesanan, ubah status (pending, dp_paid, installment, paid, completed, cancelled).
+- **Manajemen Pembayaran** – Konfirmasi bukti bayar (update `is_confirmed`), otomatis ubah status order.
+- **Manajemen Paket** – CRUD paket wedding, atur item dalam paket & harga.
+- **Manajemen Koleksi Baju** – Tambah/edit/hapus baju (nama, kategori, gambar, warna) sebagai galeri referensi.
+- **Manajemen Items (Barang)** – CRUD barang/jasa pendukung (kursi, tenda, rias, dll) dengan harga.
+- **Laporan Pendapatan** – Export Excel/PDF pendapatan berdasarkan rentang tanggal (hanya pembayaran terkonfirmasi).
+- **Dashboard** – Statistik (total order, selesai, pemasukan, pending konfirmasi), grafik pendapatan bulanan, daftar order terbaru, widget pending konfirmasi.
 
-### 📊 **Insight Bisnis**
-- Kolom **H-** dengan warna dinamis (H-1 = merah, H-7 = oranye)  
-- Filter *"Butuh Pelunasan (H≤7)"*  
-- Dashboard ringkasan pesanan & reminder
+### Fitur Teknis
 
-## 🛠️ Teknologi
+- Auto-generate nomor pesanan (WO-YYYY-XXXX)
+- Validasi bentrok jadwal (venue & jumlah acara)
+- Auto-update total harga saat admin ubah biaya tambahan (additional_charge)
+- Payment otomatis tercatat saat admin ubah status order (dari `pending` ke `dp_paid` → buat payment DP, dari `pending`/`installment` ke `paid` → buat payment final)
+- Upload bukti pembayaran oleh customer langsung masuk ke payments dengan status `is_confirmed = false`
+- Data fitting baju diinput admin (tidak online), customer hanya lihat galeri
 
-| Komponen | Teknologi |
-|---------|-----------|
-| Backend | Laravel 12 |
-| Admin Panel | Filament v4 |
-| Desktop Runtime | NativePHP |
-| PDF Generation | Spatie Laravel PDF + Chromium |
-| Database | MySQL / SQLite |
-| Frontend (Publik) | Blade + Tailwind CSS |
+## 🛠 Teknologi
 
----
+- **Framework**: Laravel 12
+- **Admin Panel**: Filament 5
+- **Frontend**: Blade + Tailwind CSS + Alpine.js
+- **Database**: MySQL
+- **PDF**: barryvdh/laravel-dompdf
+- **Excel**: maatwebsite/excel
+- **Chart**: Flowframe/laravel-trend
 
-## 🚀 Instalasi (Development)
+## 📁 Instalasi
 
 ### Prasyarat
-- PHP 8.2+  
-- Composer  
-- Node.js 18+ (untuk Spatie PDF)  
-- MySQL / SQLite  
-- Google Chrome / Chromium *(untuk PDF)*
 
-### Langkah Instalasi
+- PHP >= 8.2
+- Composer
+- MySQL
+- Node.js & NPM (opsional, untuk assets)
+
+### Langkah-langkah
+
 ```bash
-# 1. Clone repositori
-git clone https://github.com/username/wedding-organizer-app.git
-cd wedding-organizer-app
+# Clone repository
+git clone https://github.com/username/farisa-wo.git
+cd farisa-wo
 
-# 2. Install dependensi
+# Install dependensi PHP
 composer install
-npm install puppeteer  # penting untuk PDF
 
-# 3. Setup environment
+# Install dependensi Node (jika ada frontend assets)
+npm install && npm run build
+
+# Copy file environment
 cp .env.example .env
-php artisan key:generate
 
-# 4. Konfigurasi database di .env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=wo_app
+# Konfigurasi database di file .env
+DB_DATABASE=wedding_dekstop_app
 DB_USERNAME=root
 DB_PASSWORD=
 
-# 5. Jalankan migrasi & seeder (opsional)
-php artisan migrate --seed
+# Generate key
+php artisan key:generate
 
-# 6. Install Filament assets
-php artisan filament:assets
+# Jalankan migration (pastikan database sudah dibuat)
+php artisan migrate
 
-# 7. Jalankan server
+# (Opsional) Seed data awal
+php artisan db:seed
+
+# Buat symbolic link untuk storage
+php artisan storage:link
+
+# Jalankan server
 php artisan serve
 ```
 
 ### Akses Aplikasi
-- Admin Panel: `http://localhost:8000/admin`  
-- Halaman Publik: `http://localhost:8000`
 
-> 🔐 Default admin:  
-> Email: `admin@example.com`  
-> Password: `password`  
-> *(Buat akun baru via `php artisan filament:users`)*
+- **Website Customer**: `http://localhost:8000`
+- **Admin Panel**: `http://localhost:8000/admin`  
+  Login dengan user yang dibuat (gunakan `php artisan tinker` untuk membuat user, atau seeder)
 
----
+## 📦 Struktur Database (Inti)
 
-## 📦 Build Desktop App (NativePHP)
+- `items` – barang/jasa (kursi, tenda, dll)
+- `packages` – paket wedding
+- `package_items` – pivot paket ↔ item (dengan quantity)
+- `orders` – pesanan customer (nomor unik, status, total, biaya tambahan)
+- `order_items` – adjustment item dari paket (tambah/kurang)
+- `payments` – catatan pembayaran (dp, cicilan, final) dengan flag `is_confirmed`
+- `fittings` – data fitting (diisi admin)
+- `clothes` – koleksi baju untuk galeri
 
-```bash
-# 1. Install NativePHP
-composer require nativephp/electron
-php artisan native:install
+## 🧪 Penggunaan
 
-# 2. Build aplikasi
-php artisan native:build
-```
+### Customer
 
-Hasil:
-- Windows: `builds/win-unpacked/Wedding Organizer Setup.exe`  
-- macOS: `builds/mac/Wedding Organizer.app`  
-- Linux: `builds/linux-unpacked/wedding-organizer`
+1. Buka `/packages` → pilih paket → klik "Pesan Sekarang"
+2. Isi form, tentukan adjustment item (opsional), pilih tanggal & venue
+3. Submit → dapat nomor pesanan & instruksi bayar DP
+4. Lakukan pembayaran via QRIS/transfer ke rekening yang tertera
+5. Upload bukti melalui halaman `/tracking`
+6. Admin konfirmasi → status order berubah, notifikasi di dashboard
+7. Setelah total bayar mencapai 50%, customer bisa mengisi data fitting (form muncul di tracking)
+8. Setelah lunas → bisa download invoice
 
-> ✅ Aplikasi final **tidak butuh instalasi tambahan** — Chromium & PHP sudah embedded.
+### Admin
 
----
+- Login ke `/admin`
+- Kelola order, konfirmasi pembayaran (tab "Payments" di edit order)
+- Lihat pending konfirmasi di widget dashboard atau widget khusus
+- Export laporan dari widget Reports (pilih rentang tanggal)
+- Kelola paket, item, koleksi baju dari menu navigasi
 
-## 📁 Struktur Proyek
+## ⚙️ Konfigurasi Penting
 
-```
-app/
-├── Filament/
-│   ├── Resources/      # Package, Menu, Item, Order
-│   └── Pages/
-├── Models/             # Order, Package, Menu, Item
-├── Services/           # MidtransService.php
-└── Http/
-    └── Controllers/
-        └── InvoiceController.php
+- **Biaya Tambahan**: Admin dapat mengisi `additional_charge` di edit order (misal biaya luar kota/gang sempit), total otomatis update.
+- **Ketersediaan Tanggal**: Diatur di model `Order::isDateAvailable()`. Maksimal 2 acara/hari, tidak boleh dua tenda di hari yang sama.
+- **DP**: Fixed Rp1.000.000, disimpan di kolom `dp_amount`. Saat admin ubah status `pending` → `dp_paid`, otomatis buat payment DP.
+- **Fitting**: Hanya admin yang input via relation manager di edit order. Customer lihat galeri baju sebagai referensi.
 
-resources/
-├── views/
-│   ├── invoices/       # order.blade.php (PDF)
-│   └── public/         # halaman publik (landing, about, menu)
-└── css/
-    └── app.css         # Tailwind
+## 📄 Lisensi
 
-database/
-└── seeders/            # DatabaseSeeder.php (contoh data demo)
-```
+MIT License – silakan gunakan dan modifikasi sesuai kebutuhan.
 
----
+## 👤 Kontak
 
-## 📚 Dokumentasi Tambahan
-
-| Topik | Lokasi |
-|-------|--------|
-| ERD Database | `docs/erd.png` |
-| Panduan Midtrans | `docs/midtrans-guide.md` |
-| Skema Relasi | `docs/relations.md` |
-| Demo Video | [YouTube Link](#) *(opsional)* |
-
----
-
-## 📝 Catatan untuk Skripsi
-
-Aplikasi ini dirancang khusus untuk memenuhi kriteria akademik:
-- ✅ **Relasi many-to-many** (`package_items` untuk komposisi paket)  
-- ✅ **Logika bisnis kompleks** (DP 50%, reminder H-, VA simulasi)  
-- ✅ **Integrasi eksternal** (Midtrans sandbox, Spatie PDF)  
-- ✅ **Offline-first** (NativePHP desktop app)  
-- ✅ **UX profesional** (Filament v4 + Tailwind)
-
-Direkomendasikan untuk ditampilkan di:
-- BAB III: Desain Sistem (arsitektur & ERD)  
-- BAB IV: Implementasi (screenshoot Filament + invoice PDF)
-
----
-
-## 📜 Lisensi
-
-MIT License — silakan gunakan untuk pembelajaran, skripsi, atau produksi.
-
----
-
-> 💡 Dibuat dengan ❤️ untuk mendukung UMKM Wedding Organizer Indonesia  
-> © 2025 — [Nama Anda]
-```
-
----
-
-## 📎 Tips Penggunaan README.md Ini
-
-1. **Ganti placeholder**:
-   - `username` → nama GitHub Anda  
-   - Tambahkan screenshot asli di folder `screenshots/`  
-   - Sesuaikan nama aplikasi & penulis
-
-2. **Untuk skripsi**:
-   - Simpan sebagai `README.md` di root repositori  
-   - Lampirkan di Lampiran Laporan Skripsi  
-   - Sebutkan di **BAB IV – Implementasi**
-
-3. **Opsional tambahan**:
-   - Buat file `docs/midtrans-guide.md` berisi panduan integrasi Midtrans  
-   - Tambahkan `CONTRIBUTING.md` jika terbuka untuk kolaborasi
-
----
-
-Butuh saya bantu:
-- Generate **screenshot placeholder** (SVG/empty image)  
-- Buat **`docs/midtrans-guide.md`**  
-- Siapkan **file ZIP siap-upload ke GitHub**  
-
-Silakan beri tahu! 😊
+Untuk pertanyaan lebih lanjut, hubungi:  
+Farisa Wedding Organizer – [info@farisawo.com](mailto:info@farisawo.com)
