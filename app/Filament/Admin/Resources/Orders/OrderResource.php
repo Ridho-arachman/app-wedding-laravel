@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\Orders;
 use App\Filament\Admin\Resources\Orders\Pages\CreateOrder;
 use App\Filament\Admin\Resources\Orders\Pages\EditOrder;
 use App\Filament\Admin\Resources\Orders\Pages\ListOrders;
+use App\Filament\Admin\Resources\Orders\RelationManagers\FittingRelationManager;
 use App\Filament\Admin\Resources\Orders\RelationManagers\PaymentsRelationManager;
 use App\Filament\Admin\Resources\Orders\Schemas\OrderForm;
 use App\Filament\Admin\Resources\Orders\Tables\OrdersTable;
@@ -37,6 +38,7 @@ class OrderResource extends Resource
     {
         return [
             PaymentsRelationManager::class,
+            FittingRelationManager::class,
         ];
     }
 

@@ -11,6 +11,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Toggle;
 use App\Models\Package;
 use Carbon\Carbon;
 
@@ -60,6 +61,14 @@ class OrderForm
                             ->label('Alamat Acara')
                             ->rows(2),
                         Grid::make(2)->schema([
+                            Select::make('city')
+                                ->label('Kota/Wilayah')
+                                ->options([
+                                    'cilegon' => 'Cilegon',
+                                    'merak' => 'Merak',
+                                    'luar' => 'Luar Kota (Cilegon/Merak)',
+                                ])
+                                ->required(),
                             DatePicker::make('event_date')
                                 ->label('Tanggal Acara')
                                 ->required()
@@ -67,26 +76,17 @@ class OrderForm
                                     return function (string $attribute, $value, $fail) use ($component) {
                                         $date = Carbon::parse($value)->format('Y-m-d');
                                         $venueType = $component->getContainer()->getComponent('venue_type')?->getState();
-
-                                        // Ambil record yang sedang diedit (null jika create)
                                         $record = $component->getContainer()->getRecord();
-
                                         $query = Order::whereDate('event_date', $date);
                                         if ($record) {
                                             $query->where('id', '!=', $record->id);
                                         }
-
                                         $existingOrders = $query->get();
                                         $count = $existingOrders->count();
-
-                                        // Maksimal 2 acara per hari
                                         if ($count >= 2) {
                                             $fail('Tanggal ini sudah penuh (maksimal 2 acara per hari).');
                                             return;
                                         }
-
-                                        // Jika hanya tersisa 1 slot dan venue_type yang dipilih "tenda",
-                                        // pastikan acara yang sudah ada bukan tenda
                                         if ($count === 1 && $venueType === 'tenda') {
                                             $existingVenue = $existingOrders->first()->venue_type;
                                             if ($existingVenue === 'tenda') {
@@ -95,6 +95,16 @@ class OrderForm
                                         }
                                     };
                                 }),
+                        ]),
+                        Grid::make(2)->schema([
+                            Select::make('venue_type')
+                                ->label('Jenis Venue')
+                                ->options([
+                                    'gedung' => 'Gedung',
+                                    'tenda' => 'Tenda',
+                                ])
+                                ->required()
+                                ->reactive(),
                             Select::make('status')
                                 ->label('Status')
                                 ->options([
@@ -108,14 +118,16 @@ class OrderForm
                                 ->required()
                                 ->default('pending'),
                         ]),
-                        Select::make('venue_type')
-                            ->label('Jenis Venue')
-                            ->options([
-                                'gedung' => 'Gedung',
-                                'tenda' => 'Tenda',
-                            ])
-                            ->required()
-                            ->reactive(),
+                        Grid::make(2)->schema([
+                            Toggle::make('is_outside_city')
+                                ->label('Lokasi di luar Cilegon/Merak?')
+                                ->default(false)
+                                ->helperText('Informasi dari customer'),
+                            Toggle::make('is_narrow_alley')
+                                ->label('Lokasi di gang sempit (akses < 500m)?')
+                                ->default(false)
+                                ->helperText('Informasi dari customer'),
+                        ]),
                         Grid::make(3)->schema([
                             TextInput::make('package_price')
                                 ->label('Harga Paket')
@@ -124,7 +136,6 @@ class OrderForm
                                 ->required()
                                 ->disabled()
                                 ->dehydrated(),
-
                             TextInput::make('total_price')
                                 ->label('Total Harga (final)')
                                 ->numeric()
@@ -132,7 +143,6 @@ class OrderForm
                                 ->required()
                                 ->disabled()
                                 ->dehydrated(),
-
                             TextInput::make('dp_amount')
                                 ->label('DP (harus dibayar)')
                                 ->numeric()
@@ -146,7 +156,7 @@ class OrderForm
                             ->rows(2),
                         Grid::make(2)->schema([
                             TextInput::make('additional_charge')
-                                ->label('Biaya Tambahan')
+                                ->label('Biaya Tambahan (hasil survei)')
                                 ->numeric()
                                 ->prefix('Rp')
                                 ->default(0),
@@ -156,7 +166,7 @@ class OrderForm
                         ]),
                         Placeholder::make('payment_summary')
                             ->label('Ringkasan Pembayaran')
-                            ->reactive() // <- ini penting
+                            ->reactive()
                             ->content(function ($livewire) {
                                 $order = $livewire->getRecord();
                                 if (!$order) {

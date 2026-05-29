@@ -18,6 +18,7 @@ class Order extends Model
         'customer_name',
         'customer_phone',
         'customer_address',
+        'city',
         'event_date',
         'package_code',
         'package_price',
@@ -95,10 +96,10 @@ class Order extends Model
     }
 
     // Cek apakah bisa fitting (minimal 50% DP)
-    public function canFitting()
+    public function canFitting(): bool
     {
-        $minDpRequired = $this->total_price * 0.5;
-        return $this->getTotalPaidAttribute() >= $minDpRequired;
+        $totalConfirmed = $this->payments()->where('is_confirmed', true)->sum('amount');
+        return $totalConfirmed >= ($this->total_price * 0.5);
     }
 
     // Hitung sisa pembayaran

@@ -2,6 +2,7 @@
 
 // use App\Http\Controllers\InvoiceController;
 
+use App\Http\Controllers\ClothController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FittingController;
 use App\Http\Controllers\GalleryController;
@@ -37,6 +38,8 @@ Route::get('/packages/{code}', [PackageController::class, 'show'])->name('packag
 
 Route::get('/fitting', [FittingController::class, 'index'])->name('fitting.index');
 Route::post('/fitting', [FittingController::class, 'store'])->name('fitting.store');
+
+Route::get('/clothes', [ClothController::class, 'index'])->name('clothes.index');
 
 Route::prefix("midtrans")
     ->name("midtrans.")

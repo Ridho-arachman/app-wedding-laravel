@@ -68,24 +68,24 @@ class OrderController extends Controller
             'customer_name' => 'required|string|max:255',
             'customer_phone' => 'required|string|max:20',
             'customer_address' => 'nullable|string',
+            'city' => 'required|in:cilegon,merak,luar',
             'event_date' => 'required|date|after:today',
             'adjustments' => 'nullable|array',
             'adjustments.*.item_code' => 'required_with:adjustments.*|exists:items,code',
             'adjustments.*.quantity' => 'required_with:adjustments.*|integer',
             'notes' => 'nullable|string',
+            'is_outside_city' => 'nullable|boolean',
+            'is_narrow_alley' => 'nullable|boolean',
         ]);
 
         // Cek ketersediaan tanggal
         if (!Order::isDateAvailable($validated['event_date'])) {
-            return redirect()->back()
-                ->withInput()
-                ->with('error', 'Maaf, tanggal tersebut sudah penuh. Silakan pilih tanggal lain.');
+            return redirect()->back()->withInput()->with('error', 'Maaf, tanggal tersebut sudah penuh. Silakan pilih tanggal lain.');
         }
 
-        // Ambil package
         $package = Package::with('items')->where('code', $validated['package_code'])->first();
 
-        // Hitung total harga
+        // Hitung adjustment
         $packageTotal = $package->price;
         $adjustmentTotal = 0;
         $adjustments = [];
@@ -108,45 +108,47 @@ class OrderController extends Controller
             }
         }
 
-        $finalTotal = $packageTotal + $adjustmentTotal;
-        $dpAmount = 1000000; // DP tetap Rp1.000.000
+        // ✅ Biaya tambahan tidak otomatis – akan diisi admin nanti
+        $additionalCharge = 0;
+        $chargeDescription = null;
+
+        $finalTotal = $packageTotal + $adjustmentTotal; // tanpa biaya tambahan
+        $dpAmount = 1000000;
 
         DB::beginTransaction();
-
         try {
-            // Buat order
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'customer_name' => $validated['customer_name'],
                 'customer_phone' => $validated['customer_phone'],
                 'customer_address' => $validated['customer_address'],
+                'city' => $validated['city'],
                 'event_date' => $validated['event_date'],
                 'package_code' => $package->code,
                 'package_price' => $packageTotal,
                 'total_price' => $finalTotal,
                 'dp_amount' => $dpAmount,
+                'additional_charge' => $additionalCharge,
+                'charge_description' => $chargeDescription,
                 'status' => 'pending',
+                'is_outside_city' => $request->boolean('is_outside_city'),
+                'is_narrow_alley' => $request->boolean('is_narrow_alley'),
                 'notes' => $validated['notes'],
-                'created_by' => 1, // default admin, nanti sesuaikan
+                'created_by' => 1, // sesuaikan
             ]);
 
-            // Simpan adjustments ke order_items
             foreach ($adjustments as $adj) {
                 OrderItem::create(array_merge($adj, ['order_number' => $order->order_number]));
             }
 
             DB::commit();
 
-            // Redirect ke halaman sukses
             return redirect()->route('order.success', ['order' => $order->order_number])
                 ->with('success', 'Pesanan berhasil dibuat! Silakan lakukan pembayaran DP Rp ' . number_format($dpAmount, 0, ',', '.'));
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Order creation failed: ' . $e->getMessage());
-
-            return redirect()->back()
-                ->withInput()
-                ->with('error', 'Maaf, terjadi kesalahan. Silakan coba lagi.');
+            return redirect()->back()->withInput()->with('error', 'Maaf, terjadi kesalahan. Silakan coba lagi.');
         }
     }
 
