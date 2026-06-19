@@ -39,8 +39,8 @@
                         <i class="fas fa-map-marker-alt text-pink-500 text-2xl"></i>
                     </div>
                     <h3 class="font-semibold text-xl text-gray-800 mb-2">Alamat Kami</h3>
-                    <p class="text-gray-600">Jl. Raya Wedding No. 123<br>Kec. Bahagia, Kota Bahagia<br>Jawa Barat, Indonesia 12345</p>
-                    <a href="https://maps.google.com" target="_blank" class="text-pink-500 text-sm mt-3 inline-block hover:underline">
+                    <p class="text-gray-600">Gg. R Jambu No.165, Gerem, Kec. Gerogol, Kota Cilegon, Banten 42438</p>
+                    <a href="https://maps.app.goo.gl/mLypGumyL2jD4DVd6" target="_blank" class="text-pink-500 text-sm mt-3 inline-block hover:underline">
                         <i class="fas fa-external-link-alt mr-1"></i>Lihat di Maps
                     </a>
                 </div>
@@ -51,9 +51,9 @@
                         <i class="fas fa-phone-alt text-pink-500 text-2xl"></i>
                     </div>
                     <h3 class="font-semibold text-xl text-gray-800 mb-2">Telepon & WhatsApp</h3>
-                    <p class="text-gray-600">+62 812 3456 7890</p>
-                    <p class="text-gray-600">+62 811 222 3334</p>
-                    <a href="https://wa.me/6281234567890" target="_blank" class="bg-green-500 text-white px-4 py-2 rounded-full text-sm mt-3 inline-block hover:bg-green-600 transition">
+                    <p class="text-gray-600">087871181069</p>
+                    <p class="text-gray-600">081212044982</p>
+                    <a href="https://wa.me/087871181069" target="_blank" class="bg-green-500 text-white px-4 py-2 rounded-full text-sm mt-3 inline-block hover:bg-green-600 transition">
                         <i class="fab fa-whatsapp mr-1"></i>Chat WhatsApp
                     </a>
                 </div>
@@ -74,7 +74,7 @@
         </div>
     </section>
 
-    <!-- Google Maps Full Width (form dihapus) -->
+    <!-- Google Maps Full Width -->
     <section class="py-16 bg-gray-50">
         <div class="container mx-auto px-4">
             <div class="bg-white rounded-xl shadow-lg overflow-hidden">
@@ -141,21 +141,16 @@
             <div class="w-20 h-1 bg-pink-500 mx-auto mb-8"></div>
             <p class="text-gray-600 mb-8 max-w-2xl mx-auto">Dapatkan inspirasi pernikahan dan promo terbaru dari media sosial kami</p>
             <div class="flex justify-center space-x-6">
-                <a href="#" class="w-14 h-14 bg-pink-500 rounded-full flex items-center justify-center text-white text-2xl hover:bg-pink-600 transition duration-300 transform hover:scale-110">
+                <a href="https://www.instagram.com/farisa_weddingdecoration?igsh=eXFoM2NncjlyajE=" class="w-14 h-14 bg-pink-500 rounded-full flex items-center justify-center text-white text-2xl hover:bg-pink-600 transition duration-300 transform hover:scale-110">
                     <i class="fab fa-instagram"></i>
                 </a>
                 <a href="#" class="w-14 h-14 bg-pink-500 rounded-full flex items-center justify-center text-white text-2xl hover:bg-pink-600 transition duration-300 transform hover:scale-110">
                     <i class="fab fa-facebook-f"></i>
                 </a>
                 <a href="#" class="w-14 h-14 bg-pink-500 rounded-full flex items-center justify-center text-white text-2xl hover:bg-pink-600 transition duration-300 transform hover:scale-110">
-                    <i class="fab fa-twitter"></i>
-                </a>
-                <a href="#" class="w-14 h-14 bg-pink-500 rounded-full flex items-center justify-center text-white text-2xl hover:bg-pink-600 transition duration-300 transform hover:scale-110">
                     <i class="fab fa-tiktok"></i>
                 </a>
-                <a href="#" class="w-14 h-14 bg-pink-500 rounded-full flex items-center justify-center text-white text-2xl hover:bg-pink-600 transition duration-300 transform hover:scale-110">
-                    <i class="fab fa-youtube"></i>
-                </a>
+
             </div>
         </div>
     </section>

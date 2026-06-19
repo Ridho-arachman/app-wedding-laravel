@@ -4,16 +4,14 @@
             <!-- Company Info -->
             <div>
                 <div class="flex items-center space-x-2 mb-4">
-                    <i class="fas fa-ring text-pink-400 text-2xl"></i>
-                    <span class="font-bold text-xl">Farisa <span class="text-pink-400">WO</span></span>
+                    <span class="font-bold text-xl">Farisa <span class="text-pink-400">Wedding</span></span>
                 </div>
                 <p class="text-gray-400 text-sm leading-relaxed">
                     Wedding Organizer profesional yang siap mewujudkan hari bahagia Anda dengan pelayanan terbaik dan dekorasi memukau.
                 </p>
                 <div class="flex space-x-4 mt-4">
-                    <a href="#" class="text-gray-400 hover:text-pink-400 transition"><i class="fab fa-instagram text-xl"></i></a>
+                    <a href="https://www.instagram.com/farisa_weddingdecoration?igsh=eXFoM2NncjlyajE=" class="text-gray-400 hover:text-pink-400 transition"><i class="fab fa-instagram text-xl"></i></a>
                     <a href="#" class="text-gray-400 hover:text-pink-400 transition"><i class="fab fa-facebook text-xl"></i></a>
-                    <a href="#" class="text-gray-400 hover:text-pink-400 transition"><i class="fab fa-twitter text-xl"></i></a>
                     <a href="#" class="text-gray-400 hover:text-pink-400 transition"><i class="fab fa-tiktok text-xl"></i></a>
                 </div>
             </div>
@@ -48,7 +46,7 @@
                 <ul class="space-y-3">
                     <li class="flex items-start space-x-3">
                         <i class="fas fa-map-marker-alt text-pink-400 mt-1"></i>
-                        <span class="text-gray-400 text-sm">Jl. Raya Wedding No. 123, Kota Bahagia</span>
+                        <span class="text-gray-400 text-sm">Gg. R Jambu No.165, Gerem, Kec. Gerogol, Kota Cilegon, Banten 42438</span>
                     </li>
                     <li class="flex items-center space-x-3">
                         <i class="fas fa-phone-alt text-pink-400"></i>

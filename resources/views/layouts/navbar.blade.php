@@ -1,12 +1,17 @@
 <nav x-data="{ mobileMenuOpen: false }" class="bg-white shadow-md fixed w-full top-0 z-50">
     <div class="container mx-auto px-4 py-3">
         <div class="flex justify-between items-center">
-            <!-- Logo -->
-            <a href="{{ url('/') }}" class="flex items-center space-x-2">
-                <i class="fas fa-ring text-pink-500 text-2xl"></i>
-                <span class="font-bold text-xl text-gray-800">Farisa <span class="text-pink-500">WO</span></span>
-            </a>
 
+                        <!-- Logo -->
+            <a href="{{ url('/') }}" class="flex items-center space-x-3">
+                <img src="{{ asset('images/Farisa Wedding Logo.svg') }}" 
+                    alt="Logo Farisa Wedding" 
+                    class="h-10 w-auto">
+
+                <span class="font-bold text-xl text-gray-800">
+                    Farisa <span class="text-pink-500">Wedding</span>
+                </span>
+            </a>
             <!-- Desktop Menu dengan Dropdown -->
             <div class="hidden md:flex space-x-6 items-center">
                 <a href="{{ url('/') }}" class="text-gray-700 hover:text-pink-500 transition {{ request()->is('/') ? 'text-pink-500 border-b-2 border-pink-500' : '' }}">Beranda</a>
